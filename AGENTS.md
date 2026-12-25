@@ -1,0 +1,66 @@
+# Phoenix Control Center · agent instructions
+
+Mandatory and permanent for every agent and contributor. Read [PROJECT_STATUS.md](PROJECT_STATUS.md), [AGENT_HANDOFF.md](AGENT_HANDOFF.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) before you change anything. Do not repeat an investigation that is recorded in [docs/research/](docs/research/README.md).
+
+## Scope
+
+One native FortressCraft Phoenix mod: a menu for the game's own reflections, spot and point lights, surface lighting, colors, lighting, atmosphere and post processing.
+
+- Global Illumination, Eye Adaptation, Natural Vision and Live Tuning belong to the separate project Phoenix Global Illumination. Do not add them here and do not change that project.
+- Write only the HDRP properties listed under "HDRP ownership" in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Adding one needs a check against Phoenix Global Illumination.
+- Keep the camera hook in `Awake()` of `src/Mod.cs`. Eye Adaptation of the other mod depends on it.
+- Use only Phoenix's own `FortressCraftMod` loader. No BepInEx, Harmony, injection or extra loader.
+- Do not add features, frameworks, package managers, CI or solutions without the owner's request. Do not fix unrelated defects in passing. Record them in PROJECT_STATUS.md.
+- This project must build, package and run without any file of another project. The one optional exception is `-GiProject` in the tests, which only reads.
+
+## GLOBAL PROJECT MAINTENANCE · directory structure
+
+| Path | Use |
+| --- | --- |
+| `src/` | Mod source and `mod.config` |
+| `tests/` | Offline tests |
+| `tools/` | Packaging and release check |
+| `docs/`, `docs/design/` | Current documentation and the approved visual reference. Update pages, do not add reports. |
+| `docs/research/` | Reports of completed investigations. Read-only, except `README.md` and `ENGINE_FACTS.md`. Paths inside the reports refer to the project where the work was done. |
+| `docs/release/` | Sources of `STATUS.md`, `CHANGELOG.md` and the extra documents of the next package |
+| `build/` | Generated output only. Never a release. Safe to delete. |
+| `logs/<date>-<task>/` | Test and diagnostic logs. Keep `Player.log` private and out of the project. |
+| `backups/<date>-<task>/` | Versioned backups with checksums. Create a new folder each time, never overwrite. |
+| `archive/` | Retired plans and experiments. Never delete. |
+| `releases/stable/`, `releases/testing/` | Ready-to-install packages, and nothing else |
+
+No new files in the root except the existing documents. Create a directory only when it is needed: `backups/`, `archive/`, `releases/stable/`, `src/diagnostics/` and `tests/diagnostics/` do not exist yet, because nothing belongs there. Never leave a package in `build/`, a task folder or temp.
+
+## Releases and versioning
+
+- Every package goes to `releases/testing/v<version>/`: the ZIP (`InferSSD.PhoenixControlCenter/1/{mod.config, plugin_InferSSD.PhoenixControlCenter.dll}`), `SHA256SUMS.txt`, `CHANGELOG.md` and `STATUS.md`. Further documents go to `extra/` in that folder.
+- Each package has a unique version. Never overwrite, rebuild or edit an existing package. `tools/Package.py` refuses an existing version.
+- To raise the version, change `<Version>` in the csproj, `Release.Version` in `src/settings/ShareCode.cs` and the description in `src/mod.config`. The manifest `<Version>` stays `1`, because it is the directory name.
+- `releases/stable/` receives a version only after the owner has tested that exact package in the game and approved it. Copy it and verify the SHA-256. Never rebuild it.
+- Run `python -I tools/verify-releases.py`, update [releases/README.md](releases/README.md) and give the owner the exact absolute path.
+
+## Backups
+
+Before changing a released version, copy its source and tests to `backups/<date>-<task>/` with checksums. The project has no version control. Before moving or deleting, make a verified copy and a list of old and new paths. Look at what a file contains before you delete it. Never delete unidentified files.
+
+## Testing and verification
+
+- Record a baseline before a change and run the same checks after it. Commands and reference results are in [README.md](README.md). Report exact numbers, failures and everything not verified.
+- Never lower a test to make it pass. `tests/HostTests/baseline-0.3.17*.txt` record the behaviour of the combined 0.3.17. Replace a line only for a wanted change of behaviour and say so in the changelog.
+- A changed list of shared settings needs a new schema number (`ShareCode.Schema`) and a new `tests/ShareTests/schema-<n>.txt`.
+- Keep simulated, offline, community and live results apart. Do not call a version working or stable without live evidence and the owner's confirmation.
+- Most sources use CRLF. Edit them as bytes. Git Bash `sed` strips CRLF.
+
+## Owner rules
+
+- Never launch the game or Steam, start Unity, use AI Computer Use or create virtual machines without explicit authorization.
+- Never modify native game files, other mods, other projects, player saves or existing Steam Workshop items.
+- Do not install into the game's `Mods` folder without authorization. By default the owner installs the ZIP.
+- Do not run `git init`, commit, push, publish or upload without authorization. Do not copy game code, Unity package sources or other proprietary files into the project.
+- Final reports are in Lithuanian, short, with exact paths.
+
+## Agent coordination
+
+- Before writing, check for another active agent: recently changed files outside `build/`, and running build or test processes. If one is active, do not change its files. Report and wait.
+- Do not overwrite another agent's work.
+- At the end of every task, update PROJECT_STATUS.md and AGENT_HANDOFF.md.

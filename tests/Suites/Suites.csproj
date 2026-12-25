@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<!-- Ten independent suites with their own small doubles. Runner.cs starts one per process: "Suites.dll <name>". -->
+<PropertyGroup><TargetFramework>net10.0</TargetFramework><StartupObject>Runner</StartupObject><OutputType>Exe</OutputType><TreatWarningsAsErrors>true</TreatWarningsAsErrors></PropertyGroup>
+<ItemGroup><Compile Include="../../src/ModLog.cs;../../src/menu/Contract.cs;../../src/menu/Pages.cs;../../src/graphics/GraphicsPanel.cs;../../src/settings/GraphicsState.cs;../../src/settings/Preferences.cs;../../src/settings/ShareCode.cs;../../src/lights/*.cs" Exclude="../../src/lights/SoftnessPass.cs;../../src/lights/Capture.cs"/></ItemGroup>
+</Project>

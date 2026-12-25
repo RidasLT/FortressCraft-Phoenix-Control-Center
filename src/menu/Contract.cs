@@ -1,0 +1,67 @@
+using System;
+using System.Collections.Generic;
+
+namespace PhoenixControlCenter
+{
+    // Main thread. Providers own validation, persistence, diagnostics and resource lifetime.
+    public interface ISection
+    {
+        string Title { get; }
+        string Status { get; }
+        IReadOnlyList<Parameter> Parameters { get; }
+        void RestoreDefaults();
+    }
+
+    public readonly struct Reading
+    {
+        public readonly bool Supported, Enabled;
+        public readonly int Value;
+        public readonly string Applied;
+        public Reading(bool supported, bool enabled, int value, string applied)
+        { Supported = supported; Enabled = enabled; Value = value; Applied = applied; }
+    }
+
+    public sealed class Parameter
+    {
+        public string Name { get; }
+        public int Min { get; }
+        public int Max { get; }
+        public string Unit { get; }
+        internal Action ResetEffect {get;set;}
+        internal Func<int> Native {get;set;}
+        internal Func<string> NativeLabel {get;set;}
+        internal Action ResetOne {get;set;}
+        internal string Display(int value)=>Format!=null?Format(value):value+Unit;
+        // Relative sliders express identity on the current unmodified target.
+        internal void Relative(bool additive)
+        {
+            Native=()=>additive?0:100;
+            NativeLabel=()=>additive?"0% (native roughness)":"100% of native";
+            ResetOne=()=>request(Native());
+        }
+        internal Func<int,string> Format {get;set;}
+        internal Func<int> Swatch {get;set;}
+        internal bool Cycle {get;set;}
+        internal bool Diagnostic {get;set;}
+        // Row kinds of Share Settings. Button: a switch that always reads 0 and shows this text. The others are Diagnostic (read-only) rows.
+        internal string Button {get;set;}
+        internal bool Heading {get;set;}
+        internal bool Wide {get;set;}
+        public bool IsSwitch => Unit == null;
+        public Func<Reading> Read { get; }
+        readonly Action<int> request;
+        // Omit unit for a binary switch. For a slider use a unit or an empty string.
+        public Parameter(string name, Func<Reading> read, Action<int> request, string unit = null, int min = 0, int max = 1)
+        {
+            if (max <= min || (unit == null && (min != 0 || max != 1))) throw new ArgumentException(nameof(max));
+            Name = name; Read = read; this.request = request; Unit = unit; Min = min; Max = max;
+        }
+        public void Set(int value)
+        {
+            var state = Read();
+            if (!state.Supported || !state.Enabled) return;
+            value = Math.Max(Min, Math.Min(Max, value));
+            if (state.Value != value) request(value);
+        }
+    }
+}
