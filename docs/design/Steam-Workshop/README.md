@@ -7,7 +7,7 @@
 | No. | File | Content | Rules |
 | ---: | --- | --- | --- |
 | 1 | `cover.png` | Cover. Square, at least 640 x 640, ideally 1024 x 1024 or larger | Own identity: name "PHOENIX CONTROL CENTER", graphite and orange as in the menu. The motif should show controls (sliders, light, colour), not a light bounce like the GI cover. Artwork is allowed, but must be called artwork. The owner approves the final design |
-| 2 | `menu.png` | The Public Edition menu, open in a world, "0.2.0 Public Edition" readable | Screenshot |
+| 2 | `menu.png` | The Public Edition menu, open in a world, "0.2.1 Public Edition" readable | Screenshot |
 | 3 | `reflections-off.png`, `reflections-on.png` | Floor or screen space reflections | Pair |
 | 4 | `lighting-off.png`, `lighting-on.png` | Sun shadows, contact shadows or ambient occlusion | Pair, outdoors in daylight |
 | 5 | `atmosphere-off.png`, `atmosphere-on.png` | Fog density or fog colour | Pair |

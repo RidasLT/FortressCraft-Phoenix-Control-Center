@@ -20,9 +20,9 @@ class AdvancedTests
             Check(pages.Length==4 && pages.All(x=>x.Title!="Diagnostics"));
             Check(pages.SelectMany(x=>x.Parameters).Distinct().Count()==11);
             var soft=s.Parameters[9];var capture=s.Parameters[10];
-            Check(!soft.Read().Supported && !capture.Read().Supported);
+            Check(!soft.Read().Supported && capture.Read().Supported && capture.Read().Note==Reflections.NoFloor);
             s.Softness.Ready=true;s.PointCount=1;s.CaptureCount=4;
-            Check(soft.Read().Value==0 && capture.Read().Value==100);
+            Check(soft.Read().Value==0 && capture.Read().Value==100 && capture.Read().Note==Reflections.NoFloor);
             foreach(var slider in s.Parameters.Where(x=>!x.IsSwitch))
                 Check(slider.Native!=null && slider.ResetOne!=null);
             soft.Set(52);capture.Set(0);

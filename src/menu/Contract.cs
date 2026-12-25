@@ -17,8 +17,10 @@ namespace PhoenixControlCenter
         public readonly bool Supported, Enabled;
         public readonly int Value;
         public readonly string Applied;
-        public Reading(bool supported, bool enabled, int value, string applied)
-        { Supported = supported; Enabled = enabled; Value = value; Applied = applied; }
+        // Why the stored value does not act at the moment. Null: it acts.
+        public readonly string Note;
+        public Reading(bool supported, bool enabled, int value, string applied, string note = null)
+        { Supported = supported; Enabled = enabled; Value = value; Applied = note ?? applied; Note = note; }
     }
 
     public sealed class Parameter

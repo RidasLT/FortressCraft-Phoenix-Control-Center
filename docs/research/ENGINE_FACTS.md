@@ -17,6 +17,15 @@ Phoenix 1.00d, Unity 6000.2.7f2, HDRP 17.2, D3D12. Collected from earlier work a
 - `HDCamera` sizes volumetric fog history itself. Never enable volumetric fog where the zone has none.
 - The HDRP runtime DLL has SHA-256 `C25AAFFCC126FC9D3119E9E24338562A62BFCB4786D135B30CB15CEC0B527E00`. A light record has 224 bytes, with the light type, `minRoughness`, radius and `specularDimmer` at offsets 48, 152, 176 and 200.
 
+## Floor reflection
+
+Read in the decompiled game and HDRP code on 2026-12-25, and in agreement with the owner's log of 0.2.0.
+
+- `UnityBaseManager` renders its floor probe `mRP` only every `FloorInterval` frames: 1, 2 or 3, by the frame time budget of `PGDynamicResolution`. `RoomController` renders the probe of a room every 1, 2 or 4 frames, by its resolution.
+- Away from the base the game disables `mRP`. It enables the same object again on return, with its own weight and multiplier.
+- `RoomController` writes the weight of its probe in every frame, but not the multiplier.
+- HDRP takes the camera of a probe back into a pool after two frames without a capture, and hands out a camera from the pool for the next one. With one probe it is the same camera again; with several this is not certain.
+
 ## Menu and input
 
 - The menu clones the `PanelSettings` of the topmost active `UIDocument`, so it uses the game's theme and font, and draws one level above it.

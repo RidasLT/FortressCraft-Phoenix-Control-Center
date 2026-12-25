@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<!-- The production sources with the real menu window. Only the GPU light pass and UI Toolkit are replaced (Floor.cs, Toolkit.cs).
+     -p:Src=<another src folder> -p:Old=1 runs the same scenarios with the sources of 0.2.0 or older. -->
+<PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType><LangVersion>latest</LangVersion><TreatWarningsAsErrors>true</TreatWarningsAsErrors><EnableDefaultCompileItems>false</EnableDefaultCompileItems><NoWarn>CS0649;CS0414</NoWarn><Src Condition="'$(Src)'==''">../../src</Src></PropertyGroup>
+<PropertyGroup Condition="'$(Old)'!=''"><DefineConstants>$(DefineConstants);OLD</DefineConstants></PropertyGroup>
+<ItemGroup><Compile Include="*.cs;../HostTests/Unity.cs;../HostTests/Game.cs;../HostTests/Scene.cs;$(Src)/**/*.cs" Exclude="$(Src)/lights/SoftnessPass.cs;$(Src)/lights/Capture.cs"/></ItemGroup>
+</Project>

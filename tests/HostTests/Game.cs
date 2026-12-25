@@ -16,8 +16,8 @@ public static class PhoenixInput
 {
     public class Binding{public string Id;} public class Snapshot{public string Get(string id,int slot)=>slot==0?Bound:null;}
     public static string Bound=""; public static Binding[] Bindings={new Binding{Id="Jump"}}; public static Snapshot CreateBindingSnapshot()=>new();
-    public static object TextInputOwner; public static bool GameplayInputAllowed=>TextInputOwner==null && !UIManager.GamePaused; public static KeyCode Pressed; public static bool Mouse,Right,RightDown; public static Vector2 MousePosition;
-    public static bool PhysicalMouseButton(int button,int phase)=>button==0?Mouse:button==1 && (phase==1?RightDown:Right); public static bool PhysicalKey(KeyCode k,int phase)=>Pressed==k;
+    public static object TextInputOwner; public static bool GameplayInputAllowed=>TextInputOwner==null && !UIManager.GamePaused; public static KeyCode Pressed; public static bool Mouse,Right,RightDown; public static Vector2 MousePosition,MouseScrollDelta; public static bool MouseDown;
+    public static bool PhysicalMouseButton(int button,int phase)=>button==0?phase==1?MouseDown:Mouse:button==1 && (phase==1?RightDown:Right); public static bool PhysicalKey(KeyCode k,int phase)=>Pressed==k;
     public static bool GetKeyDown(KeyCode k)=>TextInputOwner==null && Pressed==k; public static bool TextKeyDown(KeyCode k,object owner)=>ReferenceEquals(owner,TextInputOwner) && Pressed==k;
     public static void BeginTextInput(object o)=>TextInputOwner=o; public static void EndTextInput(object o){if(ReferenceEquals(o,TextInputOwner))TextInputOwner=null;} public static bool OwnsTextInput(object o)=>ReferenceEquals(o,TextInputOwner);
 }

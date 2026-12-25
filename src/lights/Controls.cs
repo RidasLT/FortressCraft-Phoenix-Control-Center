@@ -33,6 +33,7 @@ namespace PhoenixControlCenter
         internal bool SsrEffective, SpecEffective, Sampled;
         // The game wrote one of the held values, so all of them were given back. Cleared by the reader.
         internal bool Yielded;
+        internal int Arrivals; // counts floor probes that came into use
         internal int Count => floors.Count;
         internal bool HasFloor(PlanarReflectionProbe p) => floors.ContainsKey(p);
         internal Dictionary<PlanarReflectionProbe, Floor>.KeyCollection ActiveFloors => floors.Keys;
@@ -110,7 +111,7 @@ namespace PhoenixControlCenter
             foreach (var p in found)
                 if (!floors.ContainsKey(p))
                 {
-                    var floor = new Floor(p); floors.Add(p, floor);
+                    var floor = new Floor(p); floors.Add(p, floor); Arrivals++;
                     Log($"active={p.name} weight={p.weight} multiplier={p.multiplier} mode={p.mode} roughFilter={p.settings.roughReflections}");
                     Apply(floor);
                 }

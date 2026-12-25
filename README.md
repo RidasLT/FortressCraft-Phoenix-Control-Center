@@ -1,6 +1,6 @@
 # Phoenix Control Center
 
-A native mod for FortressCraft Phoenix (1.00d, Unity 6000.2.7f2, HDRP 17.2): one menu for the game's own graphics. Version **0.2.0 Public Edition**, testing.
+A native mod for FortressCraft Phoenix (1.00d, Unity 6000.2.7f2, HDRP 17.2): one menu for the game's own graphics. Version **0.2.1 Public Edition**, testing.
 
 | Category | Controls |
 | --- | --- |
@@ -13,7 +13,7 @@ A native mod for FortressCraft Phoenix (1.00d, Unity 6000.2.7f2, HDRP 17.2): one
 | Atmosphere | Fog density, Volumetric fog, Fog color, Sky fog tint |
 | Post Processing | Bloom, Film grain, Chromatic aberration, Depth of field, Tonemapping, with their amounts |
 
-A row is shown only while the game uses that effect. Stored settings act as soon as a world is loaded. **Mod Enabled** at the top switches the whole mod off and on, a right click lets the player walk with the menu open. Share Settings and Restore Game Defaults are at the bottom of the menu. Global Illumination, Eye Adaptation and Natural Vision are in a separate mod, Phoenix Global Illumination. Both can run together.
+The rows of Reflections are always there and say when a value has no effect at the player's location. Any other row is shown only while the game uses that effect. Stored settings act as soon as a world is loaded. **Mod Enabled** at the top switches the whole mod off and on, a right click lets the player walk with the menu open. Share Settings and Restore Game Defaults are at the bottom of the menu. Global Illumination, Eye Adaptation and Natural Vision are in a separate mod, Phoenix Global Illumination. Both can run together.
 
 ## Install
 
@@ -36,8 +36,8 @@ Needs the .NET 10 SDK, PowerShell 7, Python 3 and the installed game (default pa
 | `python -I tools/Package.py logs/<date>-<task>` | packages the tested DLL, refuses an existing version | seconds |
 | `python -I tools/verify-releases.py` | all packages | seconds |
 
-Reference results of 0.2.0: ten light and settings suites, host 96, comparison with 0.3.17 890 frames, share, loader and public audit 79, text widths 367, both mods together 9 (with GI 0.1.5). No failures.
+Reference results of 0.2.1: ten light and settings suites, menu window 67, host 96, comparison with 0.3.17 890 frames, share, loader and public audit 79, text widths 392, both mods together 9 (with GI 0.1.5). No failures.
 
 ## Documents
 
-[Architecture and HDRP ownership](docs/ARCHITECTURE.md) · [Known issues](docs/KNOWN_ISSUES.md) · [Status](PROJECT_STATUS.md) · [Resume here](PROJECT_RESUME.md) · [Workshop material](releases/workshop/v0.2.0/PUBLISHING-LT.md) · [Handoff](AGENT_HANDOFF.md) · [Investigations](docs/research/README.md) · [Extraction manifest](docs/EXTRACTION_MANIFEST.md) · [Rules](AGENTS.md)
+[Architecture and HDRP ownership](docs/ARCHITECTURE.md) · [Known issues](docs/KNOWN_ISSUES.md) · [Status](PROJECT_STATUS.md) · [Resume here](PROJECT_RESUME.md) · [Workshop material](releases/workshop/v0.2.1/PUBLISHING-LT.md) · [Handoff](AGENT_HANDOFF.md) · [Investigations](docs/research/README.md) · [Extraction manifest](docs/EXTRACTION_MANIFEST.md) · [Rules](AGENTS.md)

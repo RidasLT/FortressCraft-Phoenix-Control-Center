@@ -11,11 +11,12 @@ namespace UnityEngine
         public static implicit operator bool(Object o)=>o!=null && !o.Dead;
         public int GetInstanceID()=>id;
         public static Light[] Lights=Array.Empty<Light>();
-        public static int Searches; public static T[] FindObjectsByType<T>(FindObjectsSortMode mode){Searches++;return (T[])(object)Lights;}
+        public static int Searches; public static T[] FindObjectsByType<T>(FindObjectsSortMode mode){Searches++;return typeof(T)==typeof(Light)?(T[])(object)Lights:Others.OfType<T>().ToArray();} public static readonly List<Object> Others=new(); public static T Instantiate<T>(T o) where T:Object=>(T)o.MemberwiseClone(); public HideFlags hideFlags;
         public static void Destroy(Object o){if(o!=null)o.Dead=true;}
     }
+    public enum HideFlags{None,HideAndDontSave=61} public enum TextAnchor{MiddleLeft,MiddleCenter,MiddleRight} public enum FontStyle{Normal,Bold}
     public enum FindObjectsSortMode{None} public enum LightType{Spot,Directional,Point} public enum LightmapBakeType{Realtime,Baked} public enum LightShadows{None,Hard,Soft}
-    public class GameObject:Object{public void GetComponentsInChildren<T>(bool inactive,List<T> l)=>l.Clear();}
+    public class GameObject:Object{public GameObject(){} public GameObject(string n){name=n;} public void SetActive(bool on){} public T AddComponent<T>() where T:Component,new()=>new T{gameObject=this}; public void GetComponentsInChildren<T>(bool inactive,List<T> l)=>l.Clear();}
     public class Component:Object
     {
         public GameObject gameObject=new(); internal readonly List<object> Parts=new();
@@ -40,16 +41,17 @@ namespace UnityEngine
     public class HDROutputSettings{public static HDROutputSettings main=new();public bool active;}
     public static class Mathf
     {
+        public static float Max(float a,float b)=>Math.Max(a,b); public static float Min(float a,float b)=>Math.Min(a,b); public static float Clamp01(float v)=>Math.Clamp(v,0,1); public static float Lerp(float a,float b,float t)=>a+(b-a)*Clamp01(t); public static float InverseLerp(float a,float b,float v)=>a==b?0:Clamp01((v-a)/(b-a)); public static bool Approximately(float a,float b)=>Math.Abs(a-b)<1e-6f;
         public static int RoundToInt(float v)=>(int)MathF.Round(v); public static int Clamp(int v,int a,int b)=>Math.Clamp(v,a,b);
         public static float LinearToGammaSpace(float v)=>v<=0?0:v<=.0031308f?12.92f*v:v<1?1.055f*MathF.Pow(v,.4166667f)-.055f:v==1?1:MathF.Pow(v,.45454545f);
     }
     public struct Color
     {
-        public float r,g,b,a; public Color(float x,float y,float z,float w){r=x;g=y;b=z;a=w;}
+        public float r,g,b,a; public Color(float x,float y,float z,float w=1){r=x;g=y;b=z;a=w;} public static Color clear=>new(0,0,0,0);
         public float this[int i]{get=>i==0?r:i==1?g:b;set{if(i==0)r=value;else if(i==1)g=value;else b=value;}}
         public override string ToString()=>FormattableString.Invariant($"({r:R},{g:R},{b:R},{a:R})");
     }
-    public struct Vector2{public float x,y;public Vector2(float a,float b){x=a;y=b;} public override string ToString()=>FormattableString.Invariant($"({x:R},{y:R})");}
+    public struct Vector2{public float x,y;public Vector2(float a,float b){x=a;y=b;} public static Vector2 operator-(Vector2 a,Vector2 b)=>new(a.x-b.x,a.y-b.y); public static Vector2 operator*(Vector2 a,float k)=>new(a.x*k,a.y*k); public static Vector2 Scale(Vector2 a,Vector2 b)=>new(a.x*b.x,a.y*b.y); public override string ToString()=>FormattableString.Invariant($"({x:R},{y:R})");}
     public struct Vector4{public float x,y,z,w;public Vector4(float a,float b,float c,float d){x=a;y=b;z=c;w=d;} public static bool operator==(Vector4 a,Vector4 b)=>a.Equals(b); public static bool operator!=(Vector4 a,Vector4 b)=>!a.Equals(b); public override bool Equals(object o)=>o is Vector4 v && x==v.x && y==v.y && z==v.z && w==v.w; public override int GetHashCode()=>x.GetHashCode(); public override string ToString()=>FormattableString.Invariant($"({x:R},{y:R},{z:R},{w:R})");}
     public struct Vector3{public float x,y,z;public Vector3(float a,float b,float c){x=a;y=b;z=c;}}
     // Phoenix Global Illumination 0.1.5 lowers the glow of plants. There are no plants here, so these only have to compile.

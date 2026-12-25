@@ -26,12 +26,13 @@ class FoundationTests
         var cam = new UnityEngine.Camera();
         var data = new HDAdditionalCameraData { gameObject = cam.gameObject };
         controls.Sync(data);
-        Check(!p[0].Read().Supported && !p[1].Read().Supported && !p[2].Read().Supported, "unsupported rows hidden");
-        p[1].Set(80); Check(!prefs.Dirty, "unsupported request ignored");
+        Check(p[0].Read().Note == Reflections.NoFloor && p[1].Read().Note == Reflections.NoFloor && !p[2].Read().Supported, "floor rows stay and explain, unsupported camera row hidden");
+        p[3].Set(0); Check(p[3].Read().Note == Reflections.SsrOff && !prefs.Dirty, "unsupported request ignored");
+        p[1].Set(80); Check(prefs.Percent == 80 && prefs.Dirty, "floor request without a floor is stored"); p[1].Set(100); prefs.Flush(); prefs.Dirty = false;
         var floor = UnityBaseManager.instance.mRP = new PlanarReflectionProbe();
         HDCamera.current.frameSettings.mask = new[] { false, true };
         controls.Sync(data); controls.Sample(cam);
-        Check(p[2].Read().Supported && !p[3].Read().Supported, "camera capability filtering");
+        Check(p[2].Read().Supported && !p[3].Read().Enabled && p[3].Read().Note == Reflections.SsrOff, "camera capability filtering");
         p[1].Set(-1); Check(floor.multiplier == 0, "slider clamp");
         p[1].Set(50); Check(floor.multiplier == 1 && prefs.Dirty, "slider backend and persistence");
         p[0].Set(0); p[1].Set(80);

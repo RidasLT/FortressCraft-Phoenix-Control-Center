@@ -1,24 +1,14 @@
-# 0.2.0 Public Edition · 2026-12-25 · testuojama
+# 0.2.1 Public Edition · 2026-12-25 · testuojama
 
-Grafikos valdikliai, jų ribos, numatytosios reikšmės ir nustatymų failai nepakeisti. 0.1.0 `PCC1-…` kodai tinka.
+Skubus 0.2.0 pataisymas. Valdikliai, jų ribos, nustatymų failai ir `PCC1-…` kodai nepakeisti.
 
 **Pataisyta**
 
-- Išsaugoti nustatymai pradeda veikti įkėlus pasaulį. Meniu atidaryti nebereikia.
-- Kamera, šešėliai ar grindų atspindžių zondai, kurie atsiranda vėliau, taip pat gauna savo reikšmes. Kitas pasaulis veikia be žaidimo perkrovimo.
-- Jei žaidimas perrašo šviesų reikšmę (pvz., pakeitus grafikos kokybę), ji pritaikoma dar iki trijų kartų kas dvi sekundes, tada paliekama žaidimui. Anksčiau ji dingdavo iki kito meniu atidarymo.
+- Reflections kategorija nebemirga, paspaudimai ir slankikliai nebenutrūksta. Žaidimas grindų atspindį perpiešia ne kas kadrą, o kas 1–4 kadrus. Modas po dviejų kadrų be atvaizdo laikė, kad jo nebėra, ir Capture specular eilutę tai slėpė, tai vėl rodė.
+- Capture specular dabar veikia ir tada, kai grindys perpiešiamos kas 3 ar 4 kadrus. Anksčiau jo reikšmė tuo metu nebuvo taikoma.
+- Reflections kategorija niekada nebūna tuščia. Visos penkios eilutės lieka vietoje. Kai kuri nors neveikia, meniu parašo kodėl, o jos reikšmės spalva pilka.
+- Ground reflections, Floor intensity, Floor roughness filter ir Capture specular galima nustatyti ir toli nuo bazės. Reikšmė išsaugoma ir pritaikoma, kai grindys vėl atsiranda.
+- Meniu šiose eilutėse rodo išsaugotą reikšmę, todėl laikina žaidimo reikšmė nebegali jos perrašyti. Floor roughness filter nebeišsijungia visam laikui, jei žaidimas jį pakeičia.
+- Reikšmės, kurias žaidimas atėmė vienoje vietoje, vėl bandomos pritaikyti prie kitų grindų, ne tik pakeitus pasaulį.
 
-**Nauja**
-
-- „Mod Enabled“ ON/OFF meniu viršuje. OFF grąžina žaidimo vaizdą ir sustabdo darbą, nustatymai lieka.
-- Dešinysis pelės klavišas leidžia vaikščioti ir dairytis su atidarytu meniu. Statyba, kasimas ir mašinos tuo metu išjungti.
-- Meniu prisimena kategoriją (ir po žaidimo perkrovimo) bei kiekvienos kategorijos slinkties vietą.
-- Alt+Tab ir žaidimo pauzė meniu tik paslepia, grįžus jis vėl atsiranda.
-- Kompaktiškas langas: visos aštuonios kategorijos matomos iš karto, vienuolika eilučių, versija antraštėje. Jungikliai ir pasirinkimai taip pat turi atstatymo rodyklę.
-
-**Pašalinta**
-
-- Diagnostics kategorija ir jos kodas.
-- Mygtukas „Graphics >“: jo nebereikia.
-
-**Pakeisti testai:** meniu praradus langą anksčiau užsidarydavo, dabar pasislepia; patikra, kuri fiksavo paleidimo defektą, dabar reikalauja teisingo elgesio; lango matmenys tikrinami pagal naują išdėstymą. 0.3.17 palyginimo failai nepakeisti.
+**Pakeisti testai:** naujas `tests/MenuTests` su tikru meniu langu. Trijuose šviesų rinkiniuose patikros, kurios reikalavo paslėptų Reflections eilučių arba prarasto filtro nustatymo, dabar reikalauja matomos eilutės su paaiškinimu ir išsaugotos reikšmės. 0.3.17 palyginimo failai nepakeisti.

@@ -81,10 +81,10 @@ static partial class ShareTests
         w.Load(w.Items.Select(i=>i.Optional?null:(int?)i.Min).ToArray());w.Import(ShareCode.Encode(w.Items,w.Items.Select(i=>(int?)i.Min).ToArray()));w.Press("Preview Changes");Page();
         foreach(string l in Sink.Lines.Where(l=>l.StartsWith("share ") && !l.StartsWith("share restore") && !l.StartsWith("share undo") && !l.Contains("Exception")))Add(Layout.Body,Layout.Small,false,2,l.StartsWith("share refused: ")?"!   "+l.Substring(15):l.Substring(6));
         const string gpu="Recent GPU 100.00 ms";
-        foreach(string l in new[]{Surface.WalkStatus,Surface.NothingHere,Surface.ModOff+gpu,"Arrow resets one slider     /     "+gpu,"Arrow resets one slider","Light settings file error","Graphics settings file error"})Add(Layout.Body,Layout.Small,false,2,l);
+        foreach(string l in new[]{Surface.WalkStatus,Surface.NothingHere,Surface.ModOff+gpu,"Arrow resets one slider     /     "+gpu,"Arrow resets one slider",Reflections.NoFloorHelp,Reflections.HeldHelp,Reflections.GroundOffHelp,Reflections.ZeroHelp,Reflections.UnlitHelp,Reflections.BrokenHelp,"Light settings file error","Graphics settings file error"})Add(Layout.Body,Layout.Small,false,2,l);
         Add(Layout.Brand,Layout.Title,true,1,"PHOENIX");Add(Layout.Product,Layout.Title,true,1,"CONTROL CENTER");Add(Layout.Version,Layout.Small,false,1,Surface.VersionText);Add(Layout.ModName,Layout.Small,false,1,"Mod Enabled");Add(Layout.ModChip,Layout.Chip,true,1,"OFF");
         Add(Layout.Share,Layout.Chip,true,1,"Share Settings");Add(Layout.Defaults,Layout.Chip,true,1,"Restore Game Defaults");Add(Layout.Key,Layout.Small,false,1,Surface.KeysMenu);Add(Layout.Key,Layout.Small,false,1,Surface.KeysWalk);
-        foreach(string state in new[]{"No active floor probe","Floor probes","Camera off","Reading…","No active spots","All views · 1000","Planar · 100","No target","Override"})Add(Layout.CycleApplied,Layout.Small,false,1,state);
+        foreach(string state in new[]{"No active floor probe","Floor probes","Camera off","Reading…","No active spots","All views · 1000","Planar · 100","No target","Override",Reflections.NoFloor,Reflections.Held,Reflections.GroundOff,Reflections.Zero,Reflections.SsrOff,Reflections.FilterOn,Reflections.NoFilter})Add(Layout.CycleApplied,Layout.Small,false,1,state);
         foreach(var page in w.Pages())
         {
             Add(Layout.Tab,Layout.Chip,true,1,page.Title);
@@ -94,6 +94,7 @@ static partial class ShareTests
                 if(p.Cycle)for(int v=p.Min;v<=p.Max;v++)Add(Layout.Cycle,Layout.Chip,true,1,p.Format(v)+" >");
                 else if(!p.IsSwitch)foreach(int v in new[]{p.Min,p.Min+1,p.Max-1,p.Max})Add(Layout.Value,Layout.Main,true,1,p.Display(v));
                 if(p.ResetOne!=null)Add(Layout.Body,Layout.Small,false,2,p.Name+"    /    Game: "+(p.NativeLabel?.Invoke()??p.Display(p.Native()))+"    /    Reset one");
+                if(p.ResetOne!=null && page.Title=="Reflections")foreach(string n in new[]{Reflections.NoFloor,Reflections.Held,Reflections.GroundOff,Reflections.Zero,Reflections.Unlit,Reflections.Broken})Add(Layout.Body,Layout.Small,false,2,p.Name+"    /    "+n+"    /    Game: "+p.NativeLabel()+"    /    Reset one");
             }
         }
         File.WriteAllLines(file,o);

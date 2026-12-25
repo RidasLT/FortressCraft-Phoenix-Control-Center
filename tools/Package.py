@@ -28,7 +28,7 @@ need(b'AI-Projects' not in raw and 'AI-Projects'.encode('utf-16le') not in raw, 
 
 t = text(log/'tests/SUMMARY.txt')
 need('FAILURES 0' in t and not re.search(r'fail=[1-9]', t) and t.count('SUITE PASS') == 10, 'a test failed or is missing')
-need(all(re.search(x + r' : (TOTAL pass=\d+ fail=0|PASS )', t) for x in ('host', 'sweep', 'share', 'geometry', 'coexist', 'layout')), 'a test part is missing')
+need(all(re.search(x + r' : (TOTAL pass=\d+ fail=0|PASS )', t) for x in ('host', 'sweep', 'share', 'menu', 'geometry', 'coexist', 'layout')), 'a test part is missing')
 need('0 Warning(s)' in t and '0 Error(s)' in t, 'the build had warnings')
 for f in ('STATUS.md', 'CHANGELOG.md'): need(ver in text(root/'docs/release'/f), f + ' is not about this version')
 

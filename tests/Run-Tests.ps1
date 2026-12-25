@@ -9,10 +9,10 @@ New-Item -ItemType Directory -Force $k | Out-Null
 dotnet build "$root/src" -c Release --no-incremental *> "$o/plugin-build.txt"; if($LASTEXITCODE){throw 'plugin build'}
 $dll="$b/PhoenixControlCenter/Release/netstandard2.1/InferSSD.PhoenixControlCenter.dll"
 $gi=if($GiProject){"-p:GiProject=$((Resolve-Path $GiProject).Path -replace '\\','/')"}else{'-p:GiProject='}
-'Suites','HostTests','ShareTests' | ForEach-Object -Parallel {
-  $x=if($_ -eq 'HostTests'){$using:gi}else{'-p:GiProject='}; dotnet build "$using:t/$_" -c Release --no-incremental $x *> "$using:o/$_-build.txt"; if($LASTEXITCODE){"FAIL build $_"|Add-Content "$using:o/$_-build.txt"} } -ThrottleLimit 3
+'Suites','HostTests','ShareTests','MenuTests' | ForEach-Object -Parallel {
+  $x=if($_ -eq 'HostTests'){$using:gi}else{'-p:GiProject='}; dotnet build "$using:t/$_" -c Release --no-incremental $x *> "$using:o/$_-build.txt"; if($LASTEXITCODE){"FAIL build $_"|Add-Content "$using:o/$_-build.txt"} } -ThrottleLimit 4
 if(Get-ChildItem $o -Filter *-build.txt | Select-String '^FAIL '){throw 'a test program did not build, nothing was run'}
-$jobs=@('Test','FoundationTests','HighlightTests','SoftnessTests','IntensityTests','AdvancedTests','GraphicsTests','SpotRegressionTests','SpotPageMatrix','SpotIntegrationTests' | ForEach-Object {"suite-$_"})+@('host','sweep','share','geometry')
+$jobs=@('Test','FoundationTests','HighlightTests','SoftnessTests','IntensityTests','AdvancedTests','GraphicsTests','SpotRegressionTests','SpotPageMatrix','SpotIntegrationTests' | ForEach-Object {"suite-$_"})+@('host','sweep','share','menu','geometry')
 if($GiProject){$jobs+='coexist'}
 $jobs | ForEach-Object -Parallel {
   $n=$_; $t=$using:t; $o=$using:o; $b=$using:b; $k=$using:k; $f="$o/$n.txt"; $h="$b/HostTests/Release/net10.0/HostTests.dll"
@@ -21,6 +21,7 @@ $jobs | ForEach-Object -Parallel {
     'host'     { dotnet $h host *> $f }
     'sweep'    { dotnet $h sweep "$t/HostTests/baseline-0.3.17.txt" *> $f }
     'coexist'  { dotnet $h coexist "$t/HostTests/baseline-0.3.17-with-exposure.txt" *> $f }
+    'menu'     { dotnet "$b/MenuTests/Release/net10.0/MenuTests.dll" *> $f }
     'geometry' { python -I "$t/menu/geometry.py" *> $f }
     'share'    { dotnet "$b/ShareTests/Release/net10.0/ShareTests.dll" "$k/texts.txt" $using:dll *> $f
                  pwsh -NoProfile -File "$t/ShareTests/Layout.ps1" -Texts "$k/texts.txt" *> "$o/layout.txt" }

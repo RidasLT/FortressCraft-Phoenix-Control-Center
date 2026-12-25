@@ -37,7 +37,7 @@ static partial class HostTests
         Check(RenderPipelineManager.Hooks==hooks+1,"Awake adds one camera callback");
         var native=Scene.State();Check(Scene.Same(native,Frame(null)),"before Register it does nothing");
         m.Register();Check(RenderPipelineManager.Hooks==hooks+4,"Register adds the other three");
-        Check(Debug.Lines.Any(l=>l.StartsWith("[PhoenixCC] ")) && Debug.Lines.Any(l=>l.Contains("Phoenix Control Center 0.2.0 Public Edition registered / NumPad /")),"start line in the log",Debug.Lines.Last());
+        Check(Debug.Lines.Any(l=>l.StartsWith("[PhoenixCC] ")) && Debug.Lines.Any(l=>l.Contains("Phoenix Control Center 0.2.1 Public Edition registered / NumPad /")),"start line in the log",Debug.Lines.Last());
         for(int i=0;i<5;i++)Frame(m);Check(Surface.Shown==0,"the menu stays closed by itself");
         Press(m,KeyCode.KeypadMultiply);Check(Surface.Shown==0,"NumPad * does not open it");
         var other=new object();PhoenixInput.BeginTextInput(other);Cursor.lockState=CursorLockMode.None;Press(m,KeyCode.KeypadDivide);Check(Surface.Shown==0 && ReferenceEquals(PhoenixInput.TextInputOwner,other),"NumPad / does nothing while another mod's menu is open");PhoenixInput.EndTextInput(other);Cursor.lockState=CursorLockMode.Locked;

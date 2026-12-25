@@ -5,7 +5,7 @@ using System.Text;
 
 namespace PhoenixControlCenter
 {
-    internal static class Release { internal const string Version="0.2.0", Edition="Public Edition"; }
+    internal static class Release { internal const string Version="0.2.1", Edition="Public Edition"; }
 
     // One shareable setting. Null means "the game's own value" and exists only where the menu has it too.
     internal sealed class ShareItem

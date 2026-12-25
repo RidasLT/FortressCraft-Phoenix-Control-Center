@@ -15,7 +15,7 @@ namespace PhoenixControlCenter
         // NumPad /. Phoenix Global Illumination uses NumPad *.
         const KeyCode Key = KeyCode.KeypadDivide;
         bool registered, running, open, activated, closing, failed, visible, walking, yielded;
-        int panelRetries;
+        int panelRetries, arrivals;
         CursorLockMode previous;
         float next;
         Camera target;
@@ -306,11 +306,13 @@ namespace PhoenixControlCenter
             }
             else if(softnessPass!=null) { softnessPass.Dispose();softnessPass=null; }
             if (lightRetry.Due(yielded, now)) { yielded = false; section.Begin(); ModLog.Write("light settings applied again"); }
-            if ((open || preferences.Capture<100 || section.Pending || section.Highlights.Active || !controls.Ground || controls.Percent != 100 || !controls.Spec || !controls.Ssr)
+            if ((open || preferences.Capture<100 || section.Pending || section.Highlights.Active || yielded || !controls.Ground || controls.Percent != 100 || !controls.Spec || !controls.Ssr)
                 && now >= next)
             {
                 controls.Sync(hd); next = now + 0.15f;
                 if (controls.Yielded) { controls.Yielded = false; yielded = true; }
+                // Another floor: values that the game took back at the previous one get their three attempts again.
+                if (arrivals != controls.Arrivals) { arrivals = controls.Arrivals; lightRetry = default; }
                 section.ApplyPending();
                 section.Highlights.Sync(now, open);
             }

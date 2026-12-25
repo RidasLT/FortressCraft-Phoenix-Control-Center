@@ -14,9 +14,8 @@ namespace PhoenixControlCenter
         int lastPoint=-1;
         sealed class ProbeState
         {
-            internal int Frame=-100,Count,Last=-1,LastCount=-1,Completed=-1;
-            internal Camera Camera;
-            internal bool Paired;
+            internal readonly CaptureTrack Track=new CaptureTrack();
+            internal int Last=-1,LastCount=-1,Completed=-1;
         }
         readonly Dictionary<PlanarReflectionProbe,ProbeState> probes=new Dictionary<PlanarReflectionProbe,ProbeState>();
         static readonly FieldInfo Pool=typeof(HDRenderPipeline).GetField("m_ProbeCameraCache",Flags);
@@ -33,10 +32,9 @@ namespace PhoenixControlCenter
             if(current!=null)StopCapture("missing paired pass");
             int eligible=0;
             foreach(var pair in probes)
-                if(pair.Key && section.Targets.HasFloor(pair.Key) && pair.Value.Paired && Time.frameCount-pair.Value.Frame<=2)
-                    eligible+=pair.Value.Count;
-            section.CaptureCount=eligible;
-            if(eligible==0 && !blocked && section.Targets.Count>0 && Time.frameCount-lastCapture>3)
+                if(pair.Key && section.Targets.HasFloor(pair.Key))eligible+=pair.Value.Track.Live(Time.frameCount);
+            section.Captures(eligible,failed || blocked);
+            if(eligible==0 && !blocked && section.Targets.Count>0 && Time.frameCount-lastCapture>CaptureTrack.Hold)
             {
                 if(++waiting==90)ModLog.Write($"capture unavailable: no recent paired floor pass for player={camera.GetInstanceID()} probes={section.Targets.Count} requested={section.Settings.Capture}% applied=none");
             }
@@ -46,14 +44,14 @@ namespace PhoenixControlCenter
         {
             if(captureBound && captureNative!=null && captureNative.IsValid())Shader.SetGlobalBuffer(property,captureNative);
             pending=null;current=null;captureBound=false;blocked=true;
-            probes.Clear();section.CaptureCount=0;
+            probes.Clear();section.CaptureCount=0;section.CaptureFailed=true;
             ModLog.Write("capture specular unavailable: "+reason);
         }
         void ReleaseCapture()
         {
             if(current!=null)StopCapture("released during capture");
             captureCopy?.Dispose();captureCopy=null;probes.Clear();
-            section.CaptureCount=0;
+            section.CaptureCount=0;section.CaptureFailed=failed || blocked;
         }
         void RunCapture(CustomPassContext ctx,bool finish)
         {
@@ -67,11 +65,11 @@ namespace PhoenixControlCenter
                     if(captureBound)ctx.cmd.SetGlobalBuffer(property,captureNative);
                     if(current.Last!=current.Completed)
                     {
-                        ModLog.Write($"capture end camera={cam.GetInstanceID()} paired={current.Frame==Time.frameCount} nativeRebindQueued={captureBound}");
+                        ModLog.Write($"capture end camera={cam.GetInstanceID()} paired={current.Track.Frame==Time.frameCount} nativeRebindQueued={captureBound}");
                         current.Completed=current.Last;
                     }
                     captureBound=false;
-                    current.Paired=current.Frame==Time.frameCount;
+                    current.Track.End(Time.frameCount);
                     current=null;pending=null;
                     return;
                 }
@@ -88,9 +86,8 @@ namespace PhoenixControlCenter
                     {target=p;break;}
                 if(!target)return;
                 if(!probes.TryGetValue(target,out var stateProbe))probes[target]=stateProbe=new ProbeState();
-                bool paired=stateProbe.Paired && stateProbe.Camera==cam && Time.frameCount-stateProbe.Frame<=2;
                 current=stateProbe;pending=cam;
-                current.Paired=false;current.Frame=Time.frameCount;current.Camera=cam;current.Count=0;
+                bool paired=current.Track.Begin(Time.frameCount);
                 bool direct=ctx.hdCamera.frameSettings.IsEnabled(FrameSettingsField.DirectSpecularLighting);
                 int request=section.Settings.Capture;
                 bool apply=direct && paired && request<100 && section.Targets.Ground && section.Targets.Percent>0;
@@ -121,11 +118,11 @@ namespace PhoenixControlCenter
                         {
                             var row=view[i];
                             if(!Reflections.ScaleCapture(ref row,apply?request:100))continue;
-                            if(current.Count++==0){original=view[i].specularDimmer;result=row.specularDimmer;}
+                            if(current.Track.Count++==0){original=view[i].specularDimmer;result=row.specularDimmer;}
                             if(row.lightType==1)point++;else spot++;
                             if(apply)captureRows[i].specularDimmer=row.specularDimmer;
                         }
-                        if(apply && current.Count>0)
+                        if(apply && current.Track.Count>0)
                         {
                             ctx.cmd.SetBufferData(captureCopy,captureRows,0,0,n);
                             ctx.cmd.SetGlobalBuffer(property,captureCopy);
@@ -135,9 +132,9 @@ namespace PhoenixControlCenter
                 }
                 lastCapture=Time.frameCount;
                 int key=request+(paired?200:0)+(captureBound?400:0)+(direct?800:0);
-                if(current.Last!=key || (current.LastCount>0)!=(current.Count>0))
+                if(current.Last!=key || (current.LastCount>0)!=(current.Track.Count>0))
                     ModLog.Write($"floor={target.name}#{target.GetInstanceID()} camera={cam.GetInstanceID()} direct={direct} priorPair={paired} points={point} spots={spot} requested={request}% original={original:G6} appliedCPU={result:G6} queued={captureBound}");
-                current.Last=key;current.LastCount=current.Count;
+                current.Last=key;current.LastCount=current.Track.Count;
             }
             catch(Exception e){StopCapture(e.ToString());}
         }

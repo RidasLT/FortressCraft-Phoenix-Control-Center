@@ -306,20 +306,21 @@ namespace PhoenixControlCenter
                 if (Parameter.IsSwitch)
                 {
                     Value.text = r.Value == 1 ? "ON" : "OFF";
-                    Paint(Value, point, r.Value == 1);
+                    Paint(Value, point, r.Value == 1 && r.Note == null); // orange means that it acts
                 }
                 else
                 {
                     float t = Mathf.InverseLerp(Parameter.Min, Parameter.Max, r.Value);
                     if (previous != r.Value) Value.text = Parameter.Format!=null?Parameter.Format(r.Value):r.Value + Parameter.Unit;
                     previous = r.Value;
+                    if(Parameter.Swatch==null)Fill.style.backgroundColor=r.Note==null?Orange:Muted;
                     Fill.style.width = Length.Percent(100 * t); Thumb.style.left = (Span-Knob) * t;
                     if(Marker!=null)
                     {
                         int native=Parameter.Native();
                         Marker.style.left=(Knob-10)/2f+(Span-Knob)*Mathf.InverseLerp(Parameter.Min,Parameter.Max,native);
                         bool changed=r.Value!=native || r.Applied=="Override";
-                        Value.style.color=changed?Orange:White;
+                        Value.style.color=r.Note!=null?Muted:changed?Orange:White;
                         Caption.style.color=changed || (Parameter.ResetEffect!=null && Caption.worldBound.Contains(point))?Orange:White;
                     }
                 }
@@ -373,7 +374,7 @@ namespace PhoenixControlCenter
             PositionWindow(point, down, held, bodyHeight);
             Scroll(point, down && !moving && !changed, held, visible, bodyHeight);
             if (!held || !available.Contains(drag)) drag = null;
-            Parameter hint=null;
+            Parameter hint=null;string note=null;
             for (int i = 0; i < available.Count; i++)
             {
                 var row = available[i];
@@ -382,7 +383,7 @@ namespace PhoenixControlCenter
                 if (!shown) continue;
                 var p = row.Parameter; var state = p.Read();
                 int prior=state.Value;
-                if(row.Hint(point))hint=p;
+                if(row.Hint(point)){hint=p;note=state.Note;}
                 if(down && !moving && !scrolling && !changed && row.Undo!=null && modOn && row.Undo.worldBound.Contains(point))
                 {
                     drag=null;down=false;p.ResetOne();
@@ -409,7 +410,7 @@ namespace PhoenixControlCenter
             if(keys.text!=help){keys.text=help;keys.style.color=Walking?Orange:Muted;}
             string current = module.Status;
             if(Walking)current=WalkStatus;
-            else if(hint!=null)current=hint.Name+"    /    Game: "+Native(hint)+"    /    Reset one";
+            else if(hint!=null)current=hint.Name+(note==null?"":"    /    "+note)+"    /    Game: "+Native(hint)+"    /    Reset one";
             else if(!modOn && !sharing)current=ModOff+timing();
             else if(empty>30)current=NothingHere; // not in the first moment, before a frame was read
             if (status.text != current) status.text = current;

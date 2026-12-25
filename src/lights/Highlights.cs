@@ -14,6 +14,7 @@ namespace PhoenixControlCenter
         readonly List<HDAdditionalLightData> changed = new List<HDAdditionalLightData>();
         readonly HashSet<PlanarReflectionProbe> filtered = new HashSet<PlanarReflectionProbe>();
         readonly List<PlanarReflectionProbe> retired = new List<PlanarReflectionProbe>();
+        readonly HashSet<PlanarReflectionProbe> taken = new HashSet<PlanarReflectionProbe>(); // the game changed our value there
         int eligible, filterable, lastApplied = -1, depth;
         int loggedSoftness=-1;
         bool logRestore;
@@ -27,7 +28,11 @@ namespace PhoenixControlCenter
             eligible == 0 ? "No active spots" : $"All views · {eligible}");
         internal Reading FilterReading() => new Reading(filterable > 0,
             prefs.Filter || (controls.Ground && controls.Percent > 0), prefs.Filter ? 1 : 0,
-            filterable == 0 ? "No target" : $"Planar · {filterable}");
+            filterable == 0 ? "No target" : planar);
+        string planar = "Planar · 0";
+        // Why the filter does not act on the floors that are there. Null: it can.
+        internal string FilterNote => filterable > 0 ? null : taken.Count > 0 ? Reflections.Held : native ? Reflections.FilterOn : Reflections.NoFilter;
+        bool native;
 
         static bool Spot(Light l, out HDAdditionalLightData data)
         {
@@ -78,6 +83,7 @@ namespace PhoenixControlCenter
         {
             prefs.Filter = value != 0; prefs.Dirty = true;
             ModLog.Write($"floor rough filtering requested={prefs.Filter}");
+            taken.Clear();
             SyncFilter();
         }
         void Refresh()
@@ -142,15 +148,11 @@ namespace PhoenixControlCenter
         }
         void SyncFilter()
         {
-            // Drop this override if Phoenix changed one of our active probes.
+            // A probe on which Phoenix changed the filter keeps the game's value until it leaves. The stored setting stays.
             foreach (var p in filtered)
-                if (prefs.Filter && Realtime(p) && controls.HasFloor(p) && !p.settings.roughReflections)
-                {
-                    prefs.Filter = false;
-                    prefs.Dirty = true;
+                if (prefs.Filter && Realtime(p) && controls.HasFloor(p) && !p.settings.roughReflections && taken.Add(p))
                     ModLog.Write("rough filter released: external probe change");
-                    break;
-                }
+            if (taken.Count > 0) taken.RemoveWhere(p => !p || !prefs.Filter || !controls.HasFloor(p));
             retired.Clear();
             foreach (var p in filtered)
                 if (!prefs.Filter || !Realtime(p) || !controls.HasFloor(p) || !p.settings.roughReflections)
@@ -160,22 +162,24 @@ namespace PhoenixControlCenter
                 if (p && p.settings.roughReflections) WriteFilter(p, false);
                 filtered.Remove(p);
             }
-            filterable = 0;
+            int before = filterable;
+            filterable = 0; native = false;
             foreach (var p in controls.ActiveFloors)
             {
-                if (!Realtime(p)) continue;
+                if (!Realtime(p) || taken.Contains(p)) continue;
                 if (filtered.Contains(p)) { filterable++; continue; }
                 // Don't offer to enable a filter that is already in the game's defaults.
-                if (p.settings.roughReflections) continue;
+                if (p.settings.roughReflections) { native = true; continue; }
                 filterable++;
                 if (prefs.Filter) { filtered.Add(p); WriteFilter(p, true); }
             }
+            if (before != filterable) planar = "Planar · " + filterable;
         }
         internal void Release()
         {
             Finish();
             foreach (var p in filtered) if (p && p.settings.roughReflections) WriteFilter(p, false);
-            filtered.Clear(); retired.Clear(); candidates.Clear();
+            filtered.Clear(); retired.Clear(); taken.Clear(); candidates.Clear();
             loggedSoftness=-1; nextScan = 0; eligible = filterable = 0; lastApplied = -1;
         }
         internal void Reset()

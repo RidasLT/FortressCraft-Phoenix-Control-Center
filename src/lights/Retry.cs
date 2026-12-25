@@ -1,7 +1,7 @@
 namespace PhoenixControlCenter
 {
     // The game may take a value back, or an effect may stop, for a moment: during loading or after a change of its graphics
-    // quality. Try again after two seconds, at most three times for one camera. Then the game keeps the value.
+    // quality. Try again after two seconds, at most three times for one camera and floor. Then the game keeps the value.
     internal struct Retry
     {
         internal const int Limit=3;
