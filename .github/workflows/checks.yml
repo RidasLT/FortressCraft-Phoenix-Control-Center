@@ -1,0 +1,76 @@
+# Checks that need neither the game nor Unity nor a graphics card.
+# The plugin build needs the installed game and runs only on the author's PC: docs/DEVELOPMENT.md.
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  repository:
+    name: Links, privacy, versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 tools/check-repository.py
+
+  tests:
+    # Windows, like the game: the tests also check what happens when Windows locks a settings file.
+    name: Tests without the game
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build the test programs
+        run: |
+          foreach ($p in 'Suites', 'HostTests', 'MenuTests') {
+            dotnet build "tests/$p" -c Release -p:GiProject=
+            if ($LASTEXITCODE) { exit 1 }
+          }
+      - name: Light and settings suites
+        run: |
+          foreach ($s in 'Test', 'FoundationTests', 'HighlightTests', 'SoftnessTests', 'IntensityTests', 'AdvancedTests', 'GraphicsTests', 'SpotRegressionTests', 'SpotPageMatrix', 'SpotIntegrationTests') {
+            dotnet build/bin/Suites/Release/net10.0/Suites.dll $s
+            if ($LASTEXITCODE) { exit 1 }
+          }
+      - name: Start, Mod Enabled, worlds, walking
+        run: dotnet build/bin/HostTests/Release/net10.0/HostTests.dll host
+      - name: Every graphics setting against 0.3.17
+        run: dotnet build/bin/HostTests/Release/net10.0/HostTests.dll sweep tests/HostTests/baseline-0.3.17.txt
+      - name: The real menu window
+        run: dotnet build/bin/MenuTests/Release/net10.0/MenuTests.dll
+      - name: Window geometry
+        run: python tests/menu/geometry.py
+
+  packages:
+    # The ZIP files are Release assets. They must match the checksums that are stored in Git.
+    name: Release packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Download the packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for v in v0.1.0 v0.2.0 v0.2.1; do gh release download "$v" -R "$GITHUB_REPOSITORY" -p '*.zip' -D "releases/testing/$v"; done
+          cp releases/testing/v0.2.1/*.zip releases/stable/v0.2.1/
+      - run: python3 tools/verify-releases.py --all

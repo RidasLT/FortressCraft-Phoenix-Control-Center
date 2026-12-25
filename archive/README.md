@@ -16,11 +16,11 @@ The source of **Advanced Graphics Control Center 0.3.3** (`InferSSD.PhoenixRefle
 
 Its version number is higher than 0.2.1, but it is **older**: numbering started again at 0.1.0 when the combined mod was split. Never install both, they use the same key and change the same values.
 
-**Rebuild.** The DLL holds the path of its original folder, so the path has to be mapped. Then the result is byte-identical to the released DLL, SHA-256 `CD64CA4955117413547CD560D1624299DD027348DAB9BA437FD257A1C0A8FC01`:
+**Rebuild.** The DLL holds the path of its original folder, so the path has to be mapped, and Git data has to stay out. Then the result is byte-identical to the released DLL, SHA-256 `CD64CA4955117413547CD560D1624299DD027348DAB9BA437FD257A1C0A8FC01`:
 
 ```powershell
 $here = (Resolve-Path archive/control-center-0.3.3).Path
-dotnet build archive/control-center-0.3.3/SpotRepair/src -c Release -p:IncludeSourceRevisionInInformationalVersion=false "-p:PathMap=$here=E:\AI-Projects\FortressCraft-Phoenix-Ultra-GI\AstraF11"
+dotnet build archive/control-center-0.3.3/SpotRepair/src -c Release -p:IncludeSourceRevisionInInformationalVersion=false -p:EnableSourceControlManagerQueries=false -p:EnableSourceLink=false "-p:PathMap=$here=E:\AI-Projects\FortressCraft-Phoenix-Ultra-GI\AstraF11"
 ```
 
 ## Not in this repository

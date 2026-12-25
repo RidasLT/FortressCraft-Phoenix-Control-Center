@@ -1,5 +1,7 @@
 # Architecture
 
+**Project author: Ridas**
+
 ## Identity
 
 | Item | Value |

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="430" viewBox="0 0 1140 430" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="Reflections meniu bandymas be žaidimo: 0.2.0 ir 0.2.1">
+<rect width="1140" height="430" rx="8" fill="#ffffff"/>
+<text x="24" y="36" font-size="20" font-weight="600" fill="#191919">Reflections meniu: kai žaidimas grindis perpiešia rečiau, 0.2.0 sugenda, 0.2.1 – ne</text>
+<text x="24" y="60" font-size="14" fill="#666666">Bandymas be žaidimo (PASS OFFLINE / FAIL), tikras modo kodas ir imituotas grindų zondas. Diagrama iš testų žurnalų, ne žaidimo nuotrauka.</text>
+<rect x="24" y="78" width="12" height="12" rx="3" fill="#257de0"/><text x="42" y="89" font-size="14" fill="#191919">0.2.0 (istorinė klaida)</text>
+<rect x="234" y="78" width="12" height="12" rx="3" fill="#f47230"/><text x="252" y="89" font-size="14" fill="#191919">0.2.1 (stabili)</text>
+<text x="24" y="118" font-size="15" font-weight="600" fill="#191919">Eilutės dingo arba atsirado</text><text x="24" y="136" font-size="12.5" fill="#666666">kartų per 600 kadrų, geriausia 0</text>
+<line x1="46" y1="360.0" x2="356" y2="360.0" stroke="#9c9c9c"/><text x="40" y="364.0" font-size="12" text-anchor="end" fill="#666666">0</text>
+<line x1="46" y1="265.0" x2="356" y2="265.0" stroke="#e4e4e4"/><text x="40" y="269.0" font-size="12" text-anchor="end" fill="#666666">200</text>
+<line x1="46" y1="170.0" x2="356" y2="170.0" stroke="#e4e4e4"/><text x="40" y="174.0" font-size="12" text-anchor="end" fill="#666666">400</text>
+<text x="84.8" y="378" font-size="13" text-anchor="middle" fill="#191919">1</text>
+<text x="162.2" y="378" font-size="13" text-anchor="middle" fill="#191919">2</text>
+<path d="M216.8,360 V174.0 q0,-4 4,-4 h14 q4,0 4,4 V360 Z" fill="#257de0"/>
+<text x="227.8" y="165.0" font-size="12.5" text-anchor="middle" fill="#191919">400</text>
+<text x="251.8" y="355.0" font-size="12.5" text-anchor="middle" fill="#191919">0</text>
+<text x="239.8" y="378" font-size="13" text-anchor="middle" fill="#191919">3</text>
+<path d="M294.2,360 V221.5 q0,-4 4,-4 h14 q4,0 4,4 V360 Z" fill="#257de0"/>
+<text x="305.2" y="212.5" font-size="12.5" text-anchor="middle" fill="#191919">300</text>
+<text x="329.2" y="355.0" font-size="12.5" text-anchor="middle" fill="#191919">0</text>
+<text x="317.2" y="378" font-size="13" text-anchor="middle" fill="#191919">4</text>
+<text x="201.0" y="398" font-size="12.5" text-anchor="middle" fill="#666666">grindys perpiešiamos kas tiek kadrų</text>
+<text x="388" y="118" font-size="15" font-weight="600" fill="#191919">Suveikė paspaudimai</text><text x="388" y="136" font-size="12.5" fill="#666666">iš 60, geriausia 60</text>
+<line x1="410" y1="360.0" x2="720" y2="360.0" stroke="#9c9c9c"/><text x="404" y="364.0" font-size="12" text-anchor="end" fill="#666666">0</text>
+<line x1="410" y1="265.0" x2="720" y2="265.0" stroke="#e4e4e4"/><text x="404" y="269.0" font-size="12" text-anchor="end" fill="#666666">30</text>
+<line x1="410" y1="170.0" x2="720" y2="170.0" stroke="#e4e4e4"/><text x="404" y="174.0" font-size="12" text-anchor="end" fill="#666666">60</text>
+<path d="M425.8,360 V174.0 q0,-4 4,-4 h14 q4,0 4,4 V360 Z" fill="#257de0"/>
+<path d="M449.8,360 V174.0 q0,-4 4,-4 h14 q4,0 4,4 V360 Z" fill="#f47230"/>
+<text x="448.8" y="378" font-size="13" text-anchor="middle" fill="#191919">1</text>
+<path d="M503.2,360 V174.0 q0,-4 4,-4 h14 q4,0 4,4 V360 Z" fill="#257de0"/>
+<path d="M527.2,360 V174.0 q0,-4 4,-4 h14 q4,0 4,4 V360 Z" fill="#f47230"/>
+<text x="526.2" y="378" font-size="13" text-anchor="middle" fill="#191919">2</text>
+<text x="591.8" y="355.0" font-size="12.5" text-anchor="middle" fill="#191919">0</text>
+<path d="M604.8,360 V174.0 q0,-4 4,-4 h14 q4,0 4,4 V360 Z" fill="#f47230"/>
+<text x="603.8" y="378" font-size="13" text-anchor="middle" fill="#191919">3</text>
+<path d="M658.2,360 V269.0 q0,-4 4,-4 h14 q4,0 4,4 V360 Z" fill="#257de0"/>
+<text x="669.2" y="260.0" font-size="12.5" text-anchor="middle" fill="#191919">30</text>
+<path d="M682.2,360 V174.0 q0,-4 4,-4 h14 q4,0 4,4 V360 Z" fill="#f47230"/>
+<text x="681.2" y="378" font-size="13" text-anchor="middle" fill="#191919">4</text>
+<text x="565.0" y="398" font-size="12.5" text-anchor="middle" fill="#666666">grindys perpiešiamos kas tiek kadrų</text>
+<text x="752" y="118" font-size="15" font-weight="600" fill="#191919">Nenutrūkę tempimo žingsniai</text><text x="752" y="136" font-size="12.5" fill="#666666">iš 30, geriausia 30</text>
+<line x1="774" y1="360.0" x2="1084" y2="360.0" stroke="#9c9c9c"/><text x="768" y="364.0" font-size="12" text-anchor="end" fill="#666666">0</text>
+<line x1="774" y1="265.0" x2="1084" y2="265.0" stroke="#e4e4e4"/><text x="768" y="269.0" font-size="12" text-anchor="end" fill="#666666">15</text>
+<line x1="774" y1="170.0" x2="1084" y2="170.0" stroke="#e4e4e4"/><text x="768" y="174.0" font-size="12" text-anchor="end" fill="#666666">30</text>
+<path d="M789.8,360 V174.0 q0,-4 4,-4 h14 q4,0 4,4 V360 Z" fill="#257de0"/>
+<path d="M813.8,360 V174.0 q0,-4 4,-4 h14 q4,0 4,4 V360 Z" fill="#f47230"/>
+<text x="812.8" y="378" font-size="13" text-anchor="middle" fill="#191919">1</text>
+<path d="M867.2,360 V174.0 q0,-4 4,-4 h14 q4,0 4,4 V360 Z" fill="#257de0"/>
+<path d="M891.2,360 V174.0 q0,-4 4,-4 h14 q4,0 4,4 V360 Z" fill="#f47230"/>
+<text x="890.2" y="378" font-size="13" text-anchor="middle" fill="#191919">2</text>
+<path d="M944.8,360 V351.3 q0,-4 4,-4 h14 q4,0 4,4 V360 Z" fill="#257de0"/>
+<text x="955.8" y="342.3" font-size="12.5" text-anchor="middle" fill="#191919">2</text>
+<path d="M968.8,360 V174.0 q0,-4 4,-4 h14 q4,0 4,4 V360 Z" fill="#f47230"/>
+<text x="967.8" y="378" font-size="13" text-anchor="middle" fill="#191919">3</text>
+<text x="1033.2" y="355.0" font-size="12.5" text-anchor="middle" fill="#191919">0</text>
+<path d="M1046.2,360 V174.0 q0,-4 4,-4 h14 q4,0 4,4 V360 Z" fill="#f47230"/>
+<text x="1045.2" y="378" font-size="13" text-anchor="middle" fill="#191919">4</text>
+<text x="929.0" y="398" font-size="12.5" text-anchor="middle" fill="#666666">grindys perpiešiamos kas tiek kadrų</text>
+</svg>

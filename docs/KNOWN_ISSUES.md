@@ -1,5 +1,7 @@
 # Known issues and limits
 
+**Project author: Ridas**
+
 Evidence labels: **LIVE** (seen in the game), **OFFLINE** (production code run by the tests), **SOURCE** (read in code).
 
 ## This version

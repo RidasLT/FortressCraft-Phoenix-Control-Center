@@ -1,8 +1,15 @@
 # Handoff
 
-State on 2026-12-25: **0.2.1 Public Edition is stable; the owner tested the Reflections repair. It is published in Workshop item 3861377380 and verified. Nothing was committed.**
+**Project author: Ridas.** State on 2026-12-25: **0.2.1 Public Edition is stable; the owner tested the Reflections repair. It is published in Workshop item 3861377380 and verified. The project is in the private repository https://github.com/RidasLT/FortressCraft-Phoenix-Control-Center.**
 
 ## What was done
+
+Private GitHub repository:
+
+- Git was started on 2026-12-25. The sources of 0.1.0, 0.2.0 and 0.2.1 were imported from the checksummed backups, one commit each, and carry the tags. Every imported file was compared with its backup. The released DLLs were rebuilt byte-identically from clean clones.
+- `archive/control-center-0.3.3/` holds the source of the predecessor, copied from the older project, which was only read.
+- New: Lithuanian README, `docs/SETTINGS.md`, `docs/DEVELOPMENT.md`, `docs/LESSONS_LEARNED.md`, `docs/technical/`, `docs/testing/`, `docs/workshop/`, `docs/images/`, `tools/check-repository.py`, `.github/workflows/checks.yml`.
+- `tools/verify-releases.py` reports a version without its ZIP as not checked, because a clone has no ZIP files. `--all` makes that a failure. Nothing in `src/` and `tests/` was changed.
 
 Stable release and Workshop:
 
@@ -38,4 +45,5 @@ Version 0.2.0:
 
 - `tests/Run-Tests.ps1` builds the DLL that `tools/Package.py` packages. Do not build `src/` again between the two.
 - `tools/Package.py` needs a test run with `-GiProject`.
+- Inside a Git repository the SDK writes the commit number into the DLL. That is harmless, but the hash is reproducible only as described in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 - The Workshop description is part of `src/mod.config`. A changed description means a new package version, or a separately approved `mod.config` as in the GI release.
