@@ -4,7 +4,9 @@ Evidence labels: **LIVE** (seen in the game), **OFFLINE** (production code run b
 
 ## This version
 
-- 0.2.1 has not run in the game. Its look, frame time, input, menu layout with the game's font and clipboard access are unverified.
+- **LIVE** · The owner tested the corrected Reflections menu of 0.2.1 and approved it. Frame time, other hardware and full use together with Phoenix Global Illumination are unverified.
+- **LIVE** · With the game's font the window title touches the version number (owner's screenshots of 0.2.1). Cosmetic, not changed.
+- **SOURCE** · Workshop item 3861377380 held `InferSSD.PhoenixReflections` 0.3.3. The game activates and trusts Workshop mods by item number, so subscribers stay subscribed and enabled when the mod ID inside changes. It skips a second mod only if the mod ID is the same: a manually installed `InferSSD.PhoenixReflections` would therefore run beside this mod.
 - Settings of the older builds (`PhoenixUltraGI` folder) and their `PUG1-…` codes are not read.
 
 ## Stored settings waited for the menu · fixed in 0.2.0, OFFLINE
@@ -13,7 +15,7 @@ Up to 0.1.0 `activated` in `src/Mod.cs` was set only when the menu opened. The o
 
 ## The Reflections category flickered and went empty · fixed in 0.2.1, OFFLINE
 
-**LIVE** in 0.2.0, reported by the owner. The game renders the floor probe every 1 to 4 frames ([ENGINE_FACTS.md](research/ENGINE_FACTS.md)). `Capture.cs` took a probe without a capture for more than two frames as gone, so at an interval of 3 the Capture specular row was hidden and shown again many times a second. Each change also dropped the click of that frame and ended a drag, and Capture specular was not applied at all. Away from the base the game disables the probe, and every row depended on it. `CaptureTrack` now allows 30 frames, and the rows no longer depend on resources. `tests/MenuTests` reproduces it with the 0.2.0 sources (`logs/2026-12-25-hotfix/red-0.2.0.txt`). **LIVE** confirmation is open.
+**LIVE** in 0.2.0, reported by the owner. The game renders the floor probe every 1 to 4 frames ([ENGINE_FACTS.md](research/ENGINE_FACTS.md)). `Capture.cs` took a probe without a capture for more than two frames as gone, so at an interval of 3 the Capture specular row was hidden and shown again many times a second. Each change also dropped the click of that frame and ended a drag, and Capture specular was not applied at all. Away from the base the game disables the probe, and every row depended on it. `CaptureTrack` now allows 30 frames, and the rows no longer depend on resources. `tests/MenuTests` reproduces it with the 0.2.0 sources (`logs/2026-12-25-hotfix/red-0.2.0.txt`). **LIVE**: confirmed by the owner on 2026-12-25.
 
 ## Reflection settings inside rooms · OPEN
 

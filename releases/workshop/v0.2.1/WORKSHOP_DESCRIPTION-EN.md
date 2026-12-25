@@ -1,70 +1,136 @@
-# Phoenix Control Center · Workshop description
+# 🔶 PHOENIX CONTROL CENTER
 
-Readable copy. Steam gets the BBCode of `WORKSHOP_DESCRIPTION-STEAM.txt`, which is also in `mod.config` of the package. **Waiting for the owner's approval.**
+**Take control of your FortressCraft Phoenix graphics.**
 
----
+Phoenix Control Center provides advanced graphics customization, allowing you to fine-tune lighting, reflections, shadows, colours, atmosphere and post-processing through a dedicated in-game settings menu.
 
-## 🔶 PHOENIX CONTROL CENTER
-**One menu for the graphics of FortressCraft Phoenix: reflections, lights, colours, atmosphere and post processing.**
-
-Phoenix Control Center gives you direct control over effects that the game already has. Change a value, see the result at once, and keep it. Every setting starts at the game's own value, so nothing changes until you decide.
+Customize your visual experience without repeatedly editing configuration files or restarting the game.
 
 ## ✨ MAIN FEATURES
 
-- **Eight categories** with 48 settings
-- **Works from the start** — your saved settings are applied when a world loads, without opening the menu
-- **Mod Enabled** — switch the whole mod off and on to compare with the original image; your settings are kept
-- **Walk with the menu open** — right click to walk and look around, right click again to return to the menu
-- **Reset arrows** — return a single setting to the game's value
-- **Share Settings** — copy your configuration as a text code, preview a code before you apply it, and undo an import
-- **Restore Game Defaults** — return every setting of this mod to the game's value
+🪞 **Reflections** — customize floor reflections, reflection intensity, specular capture and supported reflection settings.
 
-## 🎛️ GRAPHICS CONTROLS
+🔦 **Spot Lights** — adjust supported spotlight properties.
 
-- **Reflections** — ground reflections, floor intensity, screen space reflections, floor roughness filter, capture specular
-- **Spot Lights** — specular on or off, specular level, highlight softness
-- **Point Lights** — specular level, highlight softness
-- **Surface Lighting** — direct specular
-- **Colors** — saturation, contrast, temperature, tint, hue
-- **Lighting** — exposure compensation, indirect diffuse, ambient occlusion, sun intensity and colour, sun shadows, contact shadows
-- **Atmosphere** — fog density, volumetric fog, fog colour, sky fog tint
-- **Post Processing** — bloom, film grain, chromatic aberration, depth of field, tonemapping
+💡 **Point Lights** — customize point light properties.
 
-Most settings are shown only while the game uses that effect. For example, the sun settings need a sun. The Reflections category always shows all of its settings and tells you when one of them has no effect at your location.
+🔆 **Surface Lighting** — adjust supported surface illumination settings.
+
+🎨 **Colors** — fine-tune the game's colour appearance.
+
+☀️ **Lighting** — customize lighting and supported shadow settings.
+
+🌫️ **Atmosphere** — adjust fog and atmospheric effects.
+
+🎬 **Post Processing** — fine-tune supported post-processing effects.
+
+🎛️ **48 Graphics Settings** — customize your preferred visual experience through a dedicated interface.
+
+## 🖱️ IMPROVED IN-GAME INTERFACE
+
+✅ Automatically applies saved settings when loading a world.  
+✅ No need to open the menu to activate the mod.  
+✅ Walk around while the settings menu is open.  
+✅ Observe graphics changes in real time.  
+✅ Remembers your last selected category.  
+✅ Remembers menu scroll positions.  
+✅ Automatically saves your preferences.  
+✅ Master Mod Enabled ON/OFF control.  
+✅ Restore individual settings or supported game defaults.  
+
+## 🔗 SHARE YOUR SETTINGS
+
+Export and import all 48 graphics settings using a convenient settings code.
+
+- 📋 Copy your current graphics configuration.
+- 📥 Import another player's settings.
+- 🔍 Validate settings codes.
+- 👁️ Preview changes before applying.
+- ↩️ Undo the last import.
+
+Settings codes work offline. Nothing is sent to an external service.
 
 ## 🎮 HOW TO USE
 
-1. Enable the mod in the Mods menu of the game. The game asks you to confirm that the mod contains a plugin.
-2. Load a world and press **NUM /** on the numeric keypad.
-3. Choose a category and change a setting. Press **NUM /** or **Esc** to close the menu.
+1. Subscribe to Phoenix Control Center.
+2. Enable the mod in the game's Mods menu.
+3. Load your world.
+4. Press **NUM /** to open or close the graphics settings menu.
+5. Right-click to switch between menu interaction and walking mode.
+
+Your saved graphics preferences are automatically applied when the required game resources are available.
+
+## 🔄 IMPORTANT UPDATE
+
+Phoenix Control Center replaces the previous Advanced Graphics Control Center Workshop release.
+
+The original combined graphics project has been separated into two independent mods:
+
+🎛️ **Phoenix Control Center** — advanced graphics customization.
+
+🌐 [**Phoenix Global Illumination**](https://steamcommunity.com/sharedfiles/filedetails/?id=3862933689) — indirect lighting, GI Light Falloff, Eye Adaptation, Natural Vision and Adaptive Light Glare.
+
+Global Illumination features are no longer included in Phoenix Control Center.
+
+The two projects are maintained independently.
+
+**Updating from Advanced Graphics Control Center:**
+
+- Your previous settings are not carried over. Every setting starts at the game's own value.
+- If you also installed the old mod manually, remove that copy. Otherwise both mods run at the same time.
 
 ## 🖥️ TESTED HARDWARE
 
-- NVIDIA GeForce RTX 4090, 24 GB
-- Intel Core i9-10900K
-- 64 GB RAM
-- Windows 11 Pro, DirectX 12
+🎮 **GPU:** NVIDIA GeForce RTX 4090 — 24 GB  
+⚙️ **CPU:** Intel Core i9-10900K  
+💾 **RAM:** 64 GB DDR4  
+🖥️ **Monitor:** ASUS ROG Swift PG42UQ OLED  
+📺 **Resolution:** 3840 × 2160 (4K)  
+🪟 **Operating System:** Windows 11 Pro  
+⚡ **Graphics API:** DirectX 12  
+🛠️ **Engine:** Unity 6.2
 
 ## 🧪 TESTING CONDITIONS
 
-- FortressCraft Phoenix 1.00d Early Access, Unity 6.2
-- Resolution 3840 x 2160
-- Local single-player world
+Tested on the author's development computer using the original game and adjustable Control Center graphics settings.
 
-Other hardware, graphics APIs and multiplayer have not been verified.
+Reference graphics configuration: original game defaults, with Fog disabled where applicable.
+
+Individual graphics comparison screenshots may use different settings.
 
 ## 🚀 PERFORMANCE
-The mod adjusts existing effects and adds no new rendering technique. The cost of single settings has not been measured, and stronger effects can cost more than the game's own values. The menu shows the GPU time of the whole frame where the game provides it.
 
-## ⚠️ COMPATIBILITY
+Performance depends on your hardware, world complexity and selected graphics settings.
 
-- This is an independent mod. No other mod is required.
-- It can be used together with **Phoenix Global Illumination**, a separate mod with its own menu on NUM \*. Global Illumination, Eye Adaptation and Natural Vision belong to that mod and are not part of this one.
-- Do not use it together with **Advanced Graphics Control Center**. That older mod has the same settings on the same key.
-- This mod does not add Global Illumination, ray tracing or path tracing.
-- After a game update the point light, spot light and capture settings may stay hidden or have no effect until the mod is updated.
-- The mod does not use the internet and does not change game files or saved worlds.
+Phoenix Control Center allows you to customize the balance between visual quality and performance.
+
+Performance improvements are not guaranteed for every configuration.
+
+## ⚠️ COMPATIBILITY & KNOWN LIMITATIONS
+
+- Tested with FortressCraft Phoenix 1.00d Early Access.
+- Some graphics settings depend on the availability of native game resources.
+- Screen space reflections require the corresponding game option to be enabled.
+- Native indoor reflection behavior may temporarily override some reflection settings.
+- When using Phoenix Global Illumination alongside Control Center, avoid leaving both settings menus open simultaneously.
+- Other hardware configurations have not been extensively tested.
+- Hardware RTX Ray Tracing and Path Tracing are not included.
+
+## 🛠️ WHAT'S NEW IN VERSION 0.2.1
+
+- Fixed Reflections menu flickering.
+- Fixed disappearing reflection controls when moving away from the base.
+- Improved slider and button interaction.
+- Preserved reflection preferences when runtime resources become unavailable.
+- Improved automatic initialization.
+- Improved menu navigation and settings persistence.
+- Removed internal Diagnostics and development-only interfaces from the Public Edition.
 
 ## 📦 RELEASE INFORMATION
-**Version:** 0.2.1 Public Edition
-**Author:** InferSSD
+
+🟢 **Version:** 0.2.1 Stable — Public Edition  
+👤 **Project author:** Ridas
+
+⭐ If you enjoy the mod, consider leaving a rating on Steam Workshop.
+
+**Your world. Your graphics. Your control.**

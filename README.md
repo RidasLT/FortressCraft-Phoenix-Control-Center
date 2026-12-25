@@ -1,6 +1,6 @@
 # Phoenix Control Center
 
-A native mod for FortressCraft Phoenix (1.00d, Unity 6000.2.7f2, HDRP 17.2): one menu for the game's own graphics. Version **0.2.1 Public Edition**, testing.
+A native mod for FortressCraft Phoenix (1.00d, Unity 6000.2.7f2, HDRP 17.2): one menu for the game's own graphics. Version **0.2.1 Public Edition**, stable. **Project author: Ridas.** Steam Workshop item: [3861377380](https://steamcommunity.com/sharedfiles/filedetails/?id=3861377380).
 
 | Category | Controls |
 | --- | --- |
@@ -19,7 +19,7 @@ The rows of Reflections are always there and say when a value has no effect at t
 
 1. Close the game.
 2. **Remove or disable `InferSSD.PhoenixReflections`**, every version, also the Workshop item "Advanced Graphics Control Center" (0.3.3). It contains the same controls on the same key, and with both active effects are applied twice.
-3. Unpack the ZIP from [releases/testing/](releases/README.md) into `%LOCALAPPDATA%\ProjectorGames\FortressCraftPhoenix\Mods\`, so that `Mods\InferSSD.PhoenixControlCenter\1\mod.config` exists.
+3. Unpack the ZIP from [releases/stable/](releases/README.md) into `%LOCALAPPDATA%\ProjectorGames\FortressCraftPhoenix\Mods\`, so that `Mods\InferSSD.PhoenixControlCenter\1\mod.config` exists.
 4. Start the game, enable the mod and accept the game's plugin confirmation. Load a world.
 5. Press **NumPad /** to open or close the menu.
 
@@ -35,6 +35,7 @@ Needs the .NET 10 SDK, PowerShell 7, Python 3 and the installed game (default pa
 | the same with `-GiProject <folder of Phoenix Global Illumination>` | also both mods together. Reads that project's exposure sources in place. Needed before packaging | about 10 s |
 | `python -I tools/Package.py logs/<date>-<task>` | packages the tested DLL, refuses an existing version | seconds |
 | `python -I tools/verify-releases.py` | all packages | seconds |
+| `WorkshopUpdate check` (project `tools/WorkshopUpdate`) | the Steam Workshop item, changes nothing. `plan` and `publish` only on the owner's request | seconds |
 
 Reference results of 0.2.1: ten light and settings suites, menu window 67, host 96, comparison with 0.3.17 890 frames, share, loader and public audit 79, text widths 392, both mods together 9 (with GI 0.1.5). No failures.
 

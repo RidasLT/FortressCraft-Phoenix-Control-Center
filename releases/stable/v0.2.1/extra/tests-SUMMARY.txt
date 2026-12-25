@@ -1,0 +1,19 @@
+suite-Test : PASS assertions=17 | SUITE PASS Test
+suite-FoundationTests : PASS assertions=28 | SUITE PASS FoundationTests
+suite-HighlightTests : PASS assertions=23 | SUITE PASS HighlightTests
+suite-SoftnessTests : PASS assertions=29 | SUITE PASS SoftnessTests
+suite-IntensityTests : PASS 101 levels, all 8 types, byte isolation, gating, stored settings and defaults | SUITE PASS IntensityTests
+suite-AdvancedTests : PASS pages, 8 types x 101 levels, byte isolation, stored settings and reset | SUITE PASS AdvancedTests
+suite-GraphicsTests : PASS graphics assertions=28 | SUITE PASS GraphicsTests
+suite-SpotRegressionTests : PASS assertions=42 | SUITE PASS SpotRegressionTests
+suite-SpotPageMatrix : PASS 12 Spot Lights page combinations, toggle round trips, persistence and independent resets | SUITE PASS SpotPageMatrix
+suite-SpotIntegrationTests : PASS 648 production SpotIntegration cases including residual OFF and byte isolation | SUITE PASS SpotIntegrationTests
+host : TOTAL pass=96 fail=0
+sweep : TOTAL pass=3 fail=0
+share : TOTAL pass=79 fail=0
+menu : TOTAL pass=67 fail=0
+geometry : PASS window position, scrolling and slider steps at 6 resolutions
+coexist : TOTAL pass=9 fail=0
+layout : TOTAL pass=392 fail=0
+build :     0 Warning(s)     0 Error(s)
+FAILURES 0

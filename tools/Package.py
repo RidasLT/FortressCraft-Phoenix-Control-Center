@@ -17,7 +17,7 @@ def need(ok, why):
 ver = re.search(r'<Version>([\d.]+)</Version>', text(root/'src/PhoenixControlCenter.csproj')).group(1)
 for d in ('stable', 'testing'): need(not (root/'releases'/d/('v'+ver)).exists(), f'version {ver} exists in releases/{d}')
 cfg = ET.parse(root/'src/mod.config')
-need(cfg.findtext('Id') == ID and cfg.findtext('Version') == '1' and f'[b]Version:[/b] {ver} Public Edition' in cfg.findtext('Description'), 'mod.config identity or version')
+need(cfg.findtext('Id') == ID and cfg.findtext('Version') == '1' and f'[b]Version:[/b] {ver} ' in cfg.findtext('Description'), 'mod.config identity or version')
 need(f'Version="{ver}"' in text(root/'src/settings/ShareCode.cs'), 'version in ShareCode.cs')
 
 dll = root/'build/bin/PhoenixControlCenter/Release/netstandard2.1'/(ID + '.dll')

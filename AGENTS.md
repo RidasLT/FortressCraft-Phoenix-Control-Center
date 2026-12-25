@@ -2,6 +2,8 @@
 
 Mandatory and permanent for every agent and contributor. Read [PROJECT_STATUS.md](PROJECT_STATUS.md), [AGENT_HANDOFF.md](AGENT_HANDOFF.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) before you change anything. Do not repeat an investigation that is recorded in [docs/research/](docs/research/README.md).
 
+**Project author: Ridas.** Name Ridas as the author in every text. `InferSSD` is only the technical prefix of the mod ID. Do not present it as the author, and do not change the ID.
+
 ## Scope
 
 One native FortressCraft Phoenix mod: a menu for the game's own reflections, spot and point lights, surface lighting, colors, lighting, atmosphere and post processing.
@@ -29,7 +31,7 @@ One native FortressCraft Phoenix mod: a menu for the game's own reflections, spo
 | `archive/` | Retired plans and experiments. Never delete. |
 | `releases/stable/`, `releases/testing/` | Ready-to-install packages, and nothing else |
 | `releases/workshop/v<version>/` | Texts, pictures and instructions for the Steam Workshop. No package. |
-| `docs/design/Steam-Workshop/` | Sources of the Workshop pictures. Own identity, genuine screenshots only. |
+| `docs/design/Steam-Workshop/` | Sources of the Workshop pictures. Own identity. Screenshots are genuine and unchanged, artwork is called artwork. |
 
 No new files in the root except the existing documents. Create a directory only when it is needed: `archive/`, `releases/stable/`, `src/diagnostics/` and `tests/diagnostics/` do not exist yet, because nothing belongs there. Never leave a package in `build/`, a task folder or temp.
 
@@ -37,6 +39,7 @@ No new files in the root except the existing documents. Create a directory only 
 
 - Every package goes to `releases/testing/v<version>/`: the ZIP (`InferSSD.PhoenixControlCenter/1/{mod.config, plugin_InferSSD.PhoenixControlCenter.dll}`), `SHA256SUMS.txt`, `CHANGELOG.md` and `STATUS.md`. Further documents go to `extra/` in that folder.
 - There is one edition, the Public Edition. It has no Diagnostics page, Live Tuning, command files, screenshots, benchmarks or agent interface. `tests/ShareTests/Public.cs` checks the built DLL.
+- The mod has one Steam Workshop item, **3861377380** (https://steamcommunity.com/sharedfiles/filedetails/?id=3861377380), formerly "Advanced Graphics Control Center". Update it, never create another. Its cover belongs to the owner: no `SteamPreview.png` without a request. `tools/WorkshopUpdate` knows only this item. The item 3862933689 is Phoenix Global Illumination: never touch it.
 - `src/mod.config` holds the Workshop description. The game sends it, the tags and the visibility to Steam with every upload.
 - Each package has a unique version. Never overwrite, rebuild or edit an existing package. `tools/Package.py` refuses an existing version.
 - To raise the version, change `<Version>` in the csproj, `Release.Version` in `src/settings/ShareCode.cs` and the description in `src/mod.config`. The manifest `<Version>` stays `1`, because it is the directory name.
@@ -58,7 +61,7 @@ Before changing a released version, copy its source and tests to `backups/<date>
 ## Owner rules
 
 - Never launch the game or Steam, start Unity, use AI Computer Use or create virtual machines without explicit authorization.
-- Never modify native game files, other mods, other projects, player saves or existing Steam Workshop items.
+- Never modify native game files, other mods, other projects, player saves or Steam Workshop items other than 3861377380. That one only on the owner's request.
 - Do not install into the game's `Mods` folder without authorization. By default the owner installs the ZIP.
 - Do not run `git init`, commit, push, publish or upload without authorization. Do not copy game code, Unity package sources or other proprietary files into the project.
 - Final reports are in Lithuanian, short, with exact paths.

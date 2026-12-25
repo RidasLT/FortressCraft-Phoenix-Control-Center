@@ -33,7 +33,7 @@ static partial class ShareTests
         using(var r=File.OpenText(Path.Combine(src,"mod.config")))
         {
             var c=(ModConfiguration)new XmlSerializer(typeof(ModConfiguration)).Deserialize(r); // the game's own class
-            Check(c.Id==ModId && c.Name=="Phoenix Control Center" && c.Version==1 && c.IsLocalMod && !c.IsServerOnlyMod && c.Visability=="Private" && c.Description.Contains(Release.Version),"mod.config read by the game's own class",$"{c.Id} {c.Version} {c.Name}");
+            Check(c.Id==ModId && c.Name=="Phoenix Control Center" && c.Version==1 && c.IsLocalMod && !c.IsServerOnlyMod && c.Visability=="Public" && c.Description.Contains(Release.Version),"mod.config read by the game's own class",$"{c.Id} {c.Version} {c.Name}");
         }
         var messages=new[]{"Awake","OnEnable","Start","LateUpdate","OnDisable","OnDestroy","OnApplicationFocus"};
         var hidden=typeof(FortressCraftMod).GetMethods(BindingFlags.Instance|BindingFlags.NonPublic|BindingFlags.Public|BindingFlags.DeclaredOnly).Select(m=>m.Name).Intersect(messages).ToArray();

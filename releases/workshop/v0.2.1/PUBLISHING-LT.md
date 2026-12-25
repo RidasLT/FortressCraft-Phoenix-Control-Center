@@ -1,30 +1,26 @@
-# Kaip publikuoti Steam Workshop
+# Kaip atnaujinti Steam Workshop puslapį
 
-**Būsena 2026-12-25: neįkelta ir dar negalima kelti.** Trūksta trijų dalykų:
+**Puslapis:** 3861377380, https://steamcommunity.com/sharedfiles/filedetails/?id=3861377380. Naujo puslapio nekurkite. Būsena yra `MANIFEST.md`.
 
-1. Jūsų bandymo žaidime su šiuo paketu (`releases\testing\v0.2.1\STATUS.md`) ir patvirtinimo.
-2. Patvirtinto aprašymo (`WORKSHOP_DESCRIPTION-EN.md`).
-3. Patvirtinto viršelio ir tikrų ekrano nuotraukų (`docs\design\Steam-Workshop\README.md`).
+Įrankis `tools/WorkshopUpdate` naudoja prisijungusią Steam programą ir tas pačias Steam funkcijas kaip žaidimas. Žaidimo paleisti nereikia. Jis pažįsta tik šį puslapį, patikrina savininką ir niekada nekeičia viršelio, žymų ar matomumo. Leisti tik savininkui paprašius.
 
-Eiga ta pati, kuria 2026-12-25 įkeltas Phoenix Global Illumination. `Mods` yra `%LOCALAPPDATA%\ProjectorGames\FortressCraftPhoenix\Mods`, **modo aplankas** yra `Mods\InferSSD.PhoenixControlCenter`.
+## Eiga
 
-## 1. Paruoškite aplanką (žaidimas uždarytas)
+1. Aplanke `build/workshop/content` turi būti tik `mod.config` iš šio aplanko ir DLL iš stabilaus ZIP. Patikrinkite SHA-256 pagal `MANIFEST.md`.
+2. `dotnet build tools/WorkshopUpdate -c Release`
+3. Aplanke `build/bin/WorkshopUpdate`:
+   - `WorkshopUpdate check` parodo puslapį ir nieko nekeičia;
+   - `WorkshopUpdate plan ../../workshop/content ../../../docs/design/Steam-Workshop` parodo, kas būtų siunčiama;
+   - `WorkshopUpdate publish ../../workshop/content ../../../docs/design/Steam-Workshop` atnaujina ir patikrina. Nutrūkus galima kartoti.
+4. `WorkshopUpdate fetch <naujas aplankas>` atsiunčia viešą turinį palyginimui, `WorkshopUpdate unique` pašalina pasikartojančius paveikslus.
+5. Rezultatą įrašykite į `MANIFEST.md` ir `PROJECT_STATUS.md`.
 
-1. Aplanke `1` turi būti tik `mod.config` ir `plugin_InferSSD.PhoenixControlCenter.dll` iš patvirtinto ZIP. Žaidimas kelia visą aplanką `1`.
-2. `SteamPreview.png` padėkite **šalia** aplanko `1`, ne jame.
-3. Aplanke `Mods` turi būti `MyAuthorIds.txt` su eilute `InferSSD`. Jis jau yra.
-4. Modo aplanke **neturi būti** `WorkshopFileId.config`. Tai būtų kito puslapio numeris. Niekada jo nekopijuokite iš kito modo: būtų perrašytas Phoenix Global Illumination (3862933689) arba senasis „Advanced Graphics Control Center“.
+## Per žaidimą (atsarginis būdas)
 
-## 2. Įkelkite kaip privatų
+1. Į `%LOCALAPPDATA%\ProjectorGames\FortressCraftPhoenix\Mods\InferSSD.PhoenixControlCenter` nukopijuokite šio aplanko `WorkshopFileId.config`, o į jos aplanką `1` – šio aplanko `mod.config`. `SteamPreview.png` **nedėkite**: tada viršelis lieka.
+2. Modų valdyme „Phoenix Control Center“ eilutėje paspauskite Workshop mygtuką. Lange turi būti **ATNAUJINTI** (UPDATE). Jei rašo NAUJĄ MODĄ, spauskite Atšaukti.
+3. Galeriją pakeiskite Steam puslapyje.
 
-1. Per pasaulio pasirinkimo langą atidarykite modų valdymą ir „Phoenix Control Center“ eilutėje paspauskite Workshop mygtuką.
-2. Lange turi būti **NAUJĄ MODĄ** (NEW MOD) ir **InferSSD.PhoenixControlCenter**. Jei rašo ATNAUJINTI (UPDATE) arba kitą vardą, spauskite **Atšaukti**.
-3. Žaidimas pats įkelia pavadinimą, aprašymą, žymas Graphics ir Lighting bei viršelį. Puslapis bus **privatus**.
+## Grįžimas
 
-## 3. Patikrinkite ir publikuokite
-
-1. Steam puslapyje peržiūrėkite tekstą ir viršelį, pridėkite galeriją.
-2. Naują `WorkshopFileId.config` nukopijuokite į šį aplanką: jo reikės kiekvienam atnaujinimui.
-3. Kai viskas tinka, pakeiskite matomumą į **Public**.
-
-Kiekvienas įkėlimas iš naujo nustato matomumą, aprašymą ir žymas pagal `mod.config`. Kad atnaujinimas nepaslėptų viešo puslapio, naujos versijos `<Visability>` turės būti `Public`.
+Senasis turinys, tekstas ir paveikslai yra `backups/2026-12-25-workshop-3861377380-before/`.

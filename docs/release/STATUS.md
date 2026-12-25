@@ -1,6 +1,10 @@
-# 0.2.1 Public Edition · TESTUOJAMA · žaidime nepatikrinta
+# 0.2.1 Public Edition · STABILI · savininko patvirtinta
 
 **Aplinka:** FortressCraft Phoenix 1.00d, Unity 6000.2.7f2, HDRP 17.2, D3D12. **Projekto autorius:** Ridas. **Ankstesnė versija:** 0.2.0, FAIL LIVE (mirganti Reflections kategorija).
+
+## PASS LIVE
+
+Ridas 2026-12-25 žaidime sėkmingai išbandė pataisytą Reflections meniu ir patvirtino šį paketą publikuoti. Atskiri 14 žingsnių rezultatai nepateikti, todėl kitos dalys toliau remiasi modeliuotais bandymais.
 
 ## PASS OFFLINE
 
@@ -15,7 +19,7 @@
 | Kartu su Phoenix Global Illumination 0.1.5 ekspozicijos kodu | 9, be klaidų |
 | Meniu tekstų pločiai | 392, be klaidų (Arial ir Segoe UI, žaidimo šriftas gali skirtis) |
 
-Tai modeliuoti bandymai. Žaidime ši versija: **NOT TESTED**.
+Tai modeliuoti bandymai. Žaidime neišbandyta arba nepatvirtinta: efektų kaina vaizdo plokštei, kita aparatūra, visas suderinamumas su Phoenix Global Illumination.
 
 ## 🟡 Diegimas
 
@@ -26,7 +30,7 @@ Tai modeliuoti bandymai. Žaidime ši versija: **NOT TESTED**.
 
 **Grįžimas:** pakartokite 1–3 žingsnius su `releases/testing/v0.2.0` arba `v0.1.0` ZIP. Nustatymų failai ir Share Settings kodai visose trijose versijose tie patys.
 
-## 🟡 Bandymas žaidime
+## Bandymo žaidime sąrašas
 
 | Nr. | Veiksmas | Turi būti |
 | ---: | --- | --- |

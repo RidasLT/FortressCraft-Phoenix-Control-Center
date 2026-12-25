@@ -1,8 +1,14 @@
 # Handoff
 
-State on 2026-12-25: **the hotfix 0.2.1 Public Edition is packaged for testing, after 0.2.0 failed its live test. Nothing was installed, started, uploaded or committed.**
+State on 2026-12-25: **0.2.1 Public Edition is stable; the owner tested the Reflections repair. It is published in Workshop item 3861377380 and verified. Nothing was committed.**
 
 ## What was done
+
+Stable release and Workshop:
+
+- The approved ZIP was copied to `releases/stable/v0.2.1`. `src/mod.config` now holds the owner's Workshop text, so it differs from the ZIP. `tests/ShareTests` and `tools/Package.py` follow it: author Ridas, Public, eleven sections, one allowed link.
+- `tools/WorkshopUpdate` checks and updates the one item of this mod. It published the update; `fetch` downloads the public content for comparison (`logs/2026-12-25-workshop/`).
+- Old item and project state: `backups/2026-12-25-workshop-3861377380-before/`.
 
 Hotfix 0.2.1:
 
@@ -25,9 +31,8 @@ Version 0.2.0:
 
 ## Next steps, each needs the owner
 
-1. Live test, 14 steps in `releases/testing/v0.2.1/STATUS.md`. Ask for `Player.log` only if a step fails, and keep it out of the project.
-2. Approval of the description, the cover and the screenshots.
-3. Approval of the exact ZIP as stable, then the private upload.
+1. A test of the Workshop version in the game as a subscriber.
+2. A full live test together with Phoenix Global Illumination.
 
 ## Practical notes
 
