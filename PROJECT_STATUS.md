@@ -11,7 +11,7 @@
 | Backups with sources | 0.2.0: `backups/2026-12-25-v0.2.0-before-hotfix/`. 0.1.0: `backups/2026-12-25-v0.1.0-before-public/` |
 | Workshop | Item 3861377380, https://steamcommunity.com/sharedfiles/filedetails/?id=3861377380. State and checksums: `releases/workshop/v0.2.1/MANIFEST.md`. Backup of the old item: `backups/2026-12-25-workshop-3861377380-before/` |
 | Stable version | 0.2.1 |
-| GitHub | Private: https://github.com/RidasLT/FortressCraft-Phoenix-Control-Center. Branch `main`, tags `v0.1.0`, `v0.2.0`, `v0.2.1`, `legacy-0.3.3`, one Release for each |
+| GitHub | Private: https://github.com/RidasLT/FortressCraft-Phoenix-Control-Center. Branch `main`, tags `v0.1.0`, `v0.2.0`, `v0.2.1`, `legacy-0.3.3`, one Release for each. Verified on 2026-12-25: private, clone identical to the local files, DLLs reproducible, Release files identical to the local ZIPs, Actions run passed. No Projects board: the login has no right for it |
 | Only on the author's PC | `logs/`, `backups/`, `build/`, the original of the menu concept, the older project with 0.1.0–0.3.2 and 0.3.4–0.3.17. GitHub is not a complete backup |
 
 ## Open

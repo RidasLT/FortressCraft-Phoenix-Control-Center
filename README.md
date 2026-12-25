@@ -2,6 +2,7 @@
 
 <p align="center">
   <img src="docs/images/artwork/workshop-cover.jpg" alt="Patvirtintas Workshop viršelis (reklaminis paveikslas)" width="560">
+  <br><sub>Workshop viršelis: reklaminis paveikslas su ankstesniu modo pavadinimu</sub>
 </p>
 
 <p align="center">
@@ -157,6 +158,7 @@ Kairėje **AFTER (WITH MOD)** – sumažinti atspindžiai, dešinėje **BEFORE (
 flowchart TD
     L["Žaidimo modų įkroviklis<br/>FortressCraftMod"] --> M["Mod.cs<br/>paleidimas, kameros įvykiai, pasaulio keitimas"]
     M --> U["Meniu<br/>Surface, MenuLife, NUM /"]
+    M -->|"įkėlus pasaulį, be meniu"| S
     U <--> S["Nustatymai<br/>lights-v1.cfg, graphics-v1.cfg"]
     U <--> H["Share Settings<br/>PCC1 kodas, Preview, Undo"]
     H <--> S
