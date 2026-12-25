@@ -38,8 +38,11 @@ namespace PhoenixControlCenter
         MethodInfo reinterpret;
         GraphicsBuffer native,copy;
         SpotRecord[] scratch;
-        bool failed,bound,disposed,prepared;
-        int preparedFrame,lastComplete=-1,lastRequest=-1,lastCount=-1;
+        static bool verified; // the DLL on disk is hashed once per game start
+        bool failed,bound,disposed,prepared,supported;
+        // Stopped by something that may have been true only for a moment, such as a frame during loading. Not after a failed check.
+        internal bool Retry=>supported && (failed || blocked);
+        int preparedFrame,lastComplete=-1,lastRequest=-1;
         internal SoftnessPass(Reflections section,Camera camera)
         {
             this.section=section; state=section.Softness; points=section.Points; spots=section.Spots; this.camera=camera;
@@ -47,6 +50,7 @@ namespace PhoenixControlCenter
             try
             {
                 Validate();
+                supported=true;
                 CustomPassVolume.RegisterGlobalCustomPass(CustomPassInjectionPoint.BeforeRendering,before);
                 CustomPassVolume.RegisterGlobalCustomPass(CustomPassInjectionPoint.AfterPostProcess,after);
             }
@@ -57,10 +61,12 @@ namespace PhoenixControlCenter
         {
             var type=typeof(HDRenderPipeline);
             var assembly=type.Assembly;
+            if(!verified)
             using(var sha=SHA256.Create())
             using(var stream=File.OpenRead(assembly.Location))
                 if(BitConverter.ToString(sha.ComputeHash(stream)).Replace("-","")!=Hash)
                     throw new InvalidOperationException("HDRP binary mismatch");
+            verified=true;
             var record=assembly.GetType(type.Namespace+".LightData",true);
             if(Marshal.SizeOf(record)!=SpotRecord.Bytes || Marshal.SizeOf<SpotRecord>()!=SpotRecord.Bytes ||
                Marshal.OffsetOf(record,"lightType").ToInt32()!=48 ||
@@ -181,13 +187,13 @@ namespace PhoenixControlCenter
                     ModLog.Write($"Point softness camera={camera.GetInstanceID()} requested={pointSoft}% eligible={section.PointCount} sample={pointSample} original={initial:G6} appliedCPU={(pointSoft>0?scratch[pointSample].minRoughness:initial):G6} queued={pointSoft>0}");
                     lastPoint=pointSoft;
                 }
-                if(sample<0){lastCount=0;return;}
-                if((apply || request==0) && (lastRequest!=request || lastCount!=state.Count))
+                if(sample<0)return;
+                if((apply || request==0) && lastRequest!=request)
                 {
                     var original=view[sample];
                     float result=apply?scratch[sample].minRoughness:original.minRoughness;
                     ModLog.Write($"softness requested={request}% eligible={state.Count} sample={sample} radius={Math.Sqrt(original.radiusSquared):G5} minRoughness original={original.minRoughness:G6} appliedCPU={result:G6} queued={apply} shadowParameters=unchanged");
-                    lastCount=state.Count; lastRequest=request;
+                    lastRequest=request;
                 }
             }
             catch(Exception e){Block(e);}

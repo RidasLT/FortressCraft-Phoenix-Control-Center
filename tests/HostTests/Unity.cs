@@ -11,15 +11,15 @@ namespace UnityEngine
         public static implicit operator bool(Object o)=>o!=null && !o.Dead;
         public int GetInstanceID()=>id;
         public static Light[] Lights=Array.Empty<Light>();
-        public static T[] FindObjectsByType<T>(FindObjectsSortMode mode)=>(T[])(object)Lights;
+        public static int Searches; public static T[] FindObjectsByType<T>(FindObjectsSortMode mode){Searches++;return (T[])(object)Lights;}
         public static void Destroy(Object o){if(o!=null)o.Dead=true;}
     }
     public enum FindObjectsSortMode{None} public enum LightType{Spot,Directional,Point} public enum LightmapBakeType{Realtime,Baked} public enum LightShadows{None,Hard,Soft}
-    public class GameObject:Object{}
+    public class GameObject:Object{public void GetComponentsInChildren<T>(bool inactive,List<T> l)=>l.Clear();}
     public class Component:Object
     {
         public GameObject gameObject=new(); internal readonly List<object> Parts=new();
-        public bool TryGetComponent<T>(out T part){part=Parts.OfType<T>().FirstOrDefault();return part!=null;}
+        public bool TryGetComponent<T>(out T part){for(int i=0;i<Parts.Count;i++)if(Parts[i] is T t){part=t;return true;}part=default;return false;}
     }
     public class MonoBehaviour:Component{public bool isActiveAndEnabled=true;}
     public class Light:Component
@@ -50,8 +50,16 @@ namespace UnityEngine
         public override string ToString()=>FormattableString.Invariant($"({r:R},{g:R},{b:R},{a:R})");
     }
     public struct Vector2{public float x,y;public Vector2(float a,float b){x=a;y=b;} public override string ToString()=>FormattableString.Invariant($"({x:R},{y:R})");}
-    public struct Vector4{public float x,y,z,w;public Vector4(float a,float b,float c,float d){x=a;y=b;z=c;w=d;} public override string ToString()=>FormattableString.Invariant($"({x:R},{y:R},{z:R},{w:R})");}
-    public struct FrameTiming{public double gpuFrameTime;}
+    public struct Vector4{public float x,y,z,w;public Vector4(float a,float b,float c,float d){x=a;y=b;z=c;w=d;} public static bool operator==(Vector4 a,Vector4 b)=>a.Equals(b); public static bool operator!=(Vector4 a,Vector4 b)=>!a.Equals(b); public override bool Equals(object o)=>o is Vector4 v && x==v.x && y==v.y && z==v.z && w==v.w; public override int GetHashCode()=>x.GetHashCode(); public override string ToString()=>FormattableString.Invariant($"({x:R},{y:R},{z:R},{w:R})");}
+    public struct Vector3{public float x,y,z;public Vector3(float a,float b,float c){x=a;y=b;z=c;}}
+    // Phoenix Global Illumination 0.1.5 lowers the glow of plants. There are no plants here, so these only have to compile.
+    public class Shader:Object{static readonly List<string> names=new();public static int PropertyToID(string n){int i=names.IndexOf(n);if(i<0){i=names.Count;names.Add(n);}return i;} public int GetPropertyCount()=>0;public int GetPropertyNameId(int i)=>-1;}
+    public class Material:Object{public Shader shader=new();public bool HasProperty(int id)=>false;public float GetFloat(int id)=>0;public Vector4 GetVector(int id)=>default;}
+    public class MaterialPropertyBlock{public bool isEmpty=>true;public bool HasProperty(int id)=>false;public float GetFloat(int id)=>0;public Vector4 GetVector(int id)=>default;public void SetFloat(int id,float v){}public void SetVector(int id,Vector4 v){}}
+    public struct Bounds{public float SqrDistance(Vector3 p)=>0;}
+    public class Renderer:Object{public Bounds bounds;public bool HasPropertyBlock()=>false;public void GetSharedMaterials(List<Material> l)=>l.Clear();public void GetPropertyBlock(MaterialPropertyBlock b){}public void GetPropertyBlock(MaterialPropertyBlock b,int i){}public void SetPropertyBlock(MaterialPropertyBlock b){}public void SetPropertyBlock(MaterialPropertyBlock b,int i){}}
+    public class MeshRenderer:Renderer{} public class SkinnedMeshRenderer:Renderer{}
+    public struct FrameTiming{public double gpuFrameTime,cpuMainThreadFrameTime,cpuMainThreadPresentWaitTime,cpuRenderThreadFrameTime;}
     public static class FrameTimingManager{public static bool IsFeatureEnabled()=>false;public static void CaptureFrameTimings(){}public static uint GetLatestTimings(uint n,FrameTiming[] t)=>0;}
     public struct Keyframe{public float time,value,inTangent,outTangent;public Keyframe(float t,float v,float i,float o){time=t;value=v;inTangent=i;outTangent=o;}}
     public class AnimationCurve
@@ -130,6 +138,7 @@ namespace UnityEngine.Rendering.HighDefinition
         static readonly Vector4 Flat=new(1,1,1,0); public VolumeParameter<Vector4> shadows=new(Flat),midtones=new(Flat),highlights=new(Flat);public VolumeParameter<float> shadowsStart=AtLeast(0,0),shadowsEnd=AtLeast(.3f,0);
         public bool IsActive()=>!shadows.value.Equals(Flat);
     }
+    public class LiftGammaGain:VolumeComponent{public VolumeParameter<Vector4> gamma=new(new Vector4(1,1,1,0)),gain=new(new Vector4(1,1,1,0));}
     public class ColorCurves:VolumeComponent
     {
         static VolumeParameter<TextureCurve> Line()=>new(new TextureCurve(new[]{new Keyframe(0,0,1,1),new Keyframe(1,1,1,1)},0,false,new Vector2(0,1))); static VolumeParameter<TextureCurve> Half()=>new(new TextureCurve(new Keyframe[]{new(0,.5f,0,0)},.5f,false,new Vector2(0,1)));

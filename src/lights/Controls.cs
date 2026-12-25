@@ -31,7 +31,8 @@ namespace PhoenixControlCenter
         internal bool Ground = true, Ssr = true, Spec = true;
         internal int Percent = 100;
         internal bool SsrEffective, SpecEffective, Sampled;
-        internal string Status = "Waiting for camera";
+        // The game wrote one of the held values, so all of them were given back. Cleared by the reader.
+        internal bool Yielded;
         internal int Count => floors.Count;
         internal bool HasFloor(PlanarReflectionProbe p) => floors.ContainsKey(p);
         internal Dictionary<PlanarReflectionProbe, Floor>.KeyCollection ActiveFloors => floors.Keys;
@@ -53,11 +54,6 @@ namespace PhoenixControlCenter
             if (!data || data.gameObject != cam.gameObject) return;
             var hd = HDCamera.GetOrCreate(cam);
             var volume = hd.volumeStack?.GetComponent<ScreenSpaceReflection>();
-            if (!Sampled)
-            {
-                var bloom = hd.volumeStack?.GetComponent<Bloom>();
-                Log($"diagnostic camera={cam.GetInstanceID()} bloomFrame={hd.frameSettings.IsEnabled(F.Bloom)} bloomActive={bloom?.IsActive()} intensity={bloom?.intensity.value} threshold={bloom?.threshold.value}");
-            }
             bool r = hd.frameSettings.IsEnabled(F.SSR) && volume != null && volume.active && volume.enabled.value;
             bool s = hd.frameSettings.IsEnabled(F.DirectSpecularLighting);
             if (!Sampled || r != SsrEffective || s != SpecEffective)
@@ -98,7 +94,7 @@ namespace PhoenixControlCenter
                 Release(); data = camera;
                 ssr = Bit(F.SSR); spec = Bit(F.DirectSpecularLighting);
             }
-            if (!ssr.Valid || !spec.Valid || (!Custom && (!Ssr || !Spec))) Reset();
+            if (!ssr.Valid || !spec.Valid || (!Custom && (!Ssr || !Spec))) { Reset(); Yielded = true; }
             found.Clear();
             var b = UnityBaseManager.instance;
             if (b != null) { Add(b.mRP); Add(b.IntroFloorProbe); }
@@ -109,19 +105,15 @@ namespace PhoenixControlCenter
             gone.Clear();
             foreach (var pair in floors)
                 if (!found.Contains(pair.Key)) gone.Add(pair.Key);
-                else if (!pair.Value.weight.Valid || !pair.Value.intensity.Valid) { Reset(); break; }
+                else if (!pair.Value.weight.Valid || !pair.Value.intensity.Valid) { Reset(); Yielded = true; break; }
             foreach (var p in gone) { if (p) floors[p].Restore(); floors.Remove(p); }
-            Status = "No active floor probe";
             foreach (var p in found)
-            {
                 if (!floors.ContainsKey(p))
                 {
                     var floor = new Floor(p); floors.Add(p, floor);
                     Log($"active={p.name} weight={p.weight} multiplier={p.multiplier} mode={p.mode} roughFilter={p.settings.roughReflections}");
                     Apply(floor);
                 }
-                Status = $"{Count} active  /  {p.name}    weight {p.weight:0.###}    × {p.multiplier:0.###}";
-            }
         }
         internal void Reset()
         {

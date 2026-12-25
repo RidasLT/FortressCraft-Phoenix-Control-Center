@@ -1,56 +1,56 @@
-# 0.1.0 · TESTUOJAMA · žaidime nepatikrinta
+# 0.2.0 Public Edition · TESTUOJAMA · žaidime nepatikrinta
 
-**Aplinka:** FortressCraft Phoenix 1.00d, Unity 6000.2.7f2, HDRP 17.2, D3D12.
+**Aplinka:** FortressCraft Phoenix 1.00d, Unity 6000.2.7f2, HDRP 17.2, D3D12. **Ankstesnė versija:** 0.1.0.
 
-**Bazinė versija:** bendra 0.3.17.
-
-## Patikrinta be žaidimo
+## PASS OFFLINE
 
 | Patikra | Rezultatas |
 | --- | --- |
 | DLL surinkimas | 0 įspėjimų, 0 klaidų |
-| Dešimt šviesų ir nustatymų rinkinių iš 0.3.17 | be klaidų |
+| Dešimt šviesų ir nustatymų rinkinių | be klaidų |
+| Paleidimas be meniu, vėluojantys ištekliai, Mod Enabled, pasaulio keitimas, vaikščiojimas, Alt+Tab | 96, be klaidų |
 | Visi grafikos nustatymai palyginti su 0.3.17 | 890 kadrų, 0 skirtumų |
-| Modo paleidimas, NUM /, išsaugojimas, atstatymas, išjungimas | 41, be klaidų |
-| Share Settings, modų įkroviklio konfigūracija, meniu sudėtis, DLL priklausomybės | 67, be klaidų |
-| Kartu su Phoenix Global Illumination 0.1.0 | 9, be klaidų. 60 nustatymų rinkinių abiem įkėlimo tvarkomis sutampa su 0.3.17 |
-| Meniu tekstų pločiai ir lango matmenys | 356, be klaidų (Arial ir Segoe UI, žaidimo šriftas gali skirtis) |
+| Share Settings, 0.1.0 kodai, meniu sudėtis, viešo DLL auditas | 79, be klaidų |
+| Kartu su Phoenix Global Illumination 0.1.5 ekspozicijos kodu | 9, be klaidų. 60 nustatymų rinkinių, abi įkėlimo tvarkos |
+| Meniu tekstų pločiai | 367, be klaidų (Arial ir Segoe UI, žaidimo šriftas gali skirtis) |
+| Darbas uždarius meniu (`LateUpdate`, modeliuota) | 0 baitų per kadrą, 0 objektų paieškų, 0 žurnalo eilučių |
 
-Išsamiau: `extra/REGRESSION.md`.
+Tai modeliuoti bandymai. Vaizdas, sparta, tikra įvestis ir meniu išvaizda žaidime: **NOT TESTED**.
 
-## Gyvai
-
-Šis paketas žaidime nepaleistas. Vaizdas, sparta, meniu išvaizda, iškarpinė ir šviesų korekcija vaizdo plokštėje nepatvirtinti.
-
-## Diegimas
+## 🟡 Diegimas
 
 1. Uždarykite žaidimą.
-2. Pašalinkite arba išjunkite `InferSSD.PhoenixReflections`, bet kurią versiją. Tai ir Workshop modas „Advanced Graphics Control Center“ (0.3.3): jo prenumeratą sustabdykite arba modą išjunkite. Jame tie patys valdikliai ir tas pats klavišas, todėl efektai veiktų dvigubai.
-3. Išskleiskite ZIP į `%LOCALAPPDATA%\ProjectorGames\FortressCraftPhoenix\Mods\`. Turi atsirasti `Mods\InferSSD.PhoenixControlCenter\1\mod.config`. `InferSSD.PhoenixGlobalIllumination` aplankas lieka šalia.
-4. Paleiskite žaidimą, įjunkite modą ir patvirtinkite žaidimo įspėjimą dėl įskiepio.
-5. Pasaulyje spauskite **NUM /**. `Graphics >` atveria Colors, Lighting, Atmosphere ir Post Processing.
+2. Ištrinkite aplanką `%LOCALAPPDATA%\ProjectorGames\FortressCraftPhoenix\Mods\InferSSD.PhoenixControlCenter\1`. Nustatymai laikomi kitur ir liks.
+3. Išskleiskite ZIP į `%LOCALAPPDATA%\ProjectorGames\FortressCraftPhoenix\Mods\`.
+4. „Advanced Graphics Control Center“ (`InferSSD.PhoenixReflections`) turi būti išjungtas.
 
-**Grįžimas:** uždarykite žaidimą ir ištrinkite `InferSSD.PhoenixControlCenter` aplanką. Kiti modai ir jų nustatymai lieka nepaliesti.
+**Grįžimas:** tuo pačiu būdu įdiekite `releases/testing/v0.1.0`.
 
-## Bandymas žaidime
+## 🟡 Bandymas žaidime
 
-Tik šis modas (GI modas išjungtas):
+Prieš pradėdami turėkite bent vieną gerai matomą išsaugotą nustatymą, pvz., Saturation −100, ir vieną iš Reflections.
 
-1. Žurnale turi būti eilutė `[PhoenixCC] Phoenix Control Center 0.1.0 registered`, ir neturi būti klaidų su `PhoenixCC`.
-2. NUM / ir Esc uždaro meniu. Tekstai telpa. Lighting puslapis slenka iki šešėlių eilučių.
-3. Kiekvienoje kategorijoje pakeiskite po vieną valdiklį ir atstatykite rodykle arba jungikliu. Vaizdas turi grįžti.
-4. Išsaugojimas: pakeiskite Saturation ir Exposure comp., išeikite iš pasaulio, grįžkite ir vieną kartą atidarykite meniu. Reikšmės turi grįžti.
-5. Share Settings: Copy, pakeiskite kelis nustatymus, Paste, Validate, Preview, Apply, tada Undo Last Import.
+| Nr. | Veiksmas | Turi būti |
+| ---: | --- | --- |
+| 1 | Įkelkite pasaulį ir **nespauskite NUM /** | |
+| 2 | Pažiūrėkite į vaizdą | Išsaugoti nustatymai jau veikia, taip pat ir atspindžių |
+| 3 | NUM / | Atsidaro meniu, viršuje „0.2.0 Public Edition“ |
+| 4 | Dešinysis pelės klavišas, tada eikite | Meniu matomas, žaidėjas eina ir dairosi, paspaudimai nieko nestato ir nekasa |
+| 5 | Vėl dešinysis klavišas | Kamera sustoja, žymeklis grįžta į meniu |
+| 6 | Pakeiskite po vieną nustatymą keliose kategorijose | Vaizdas keičiasi, rodyklė grąžina žaidimo reikšmę |
+| 7 | Lighting nuslinkite žemyn, pereikite į Colors ir grįžkite | Slinkties vieta išliko |
+| 8–9 | Uždarykite ir atidarykite meniu | Ta pati kategorija ir vieta |
+| 10 | Alt+Tab į kitą programą, palaukite, grįžkite ir uždarykite pauzę | Meniu grįžta, pauzės langas veikia įprastai |
+| 11 | Mod Enabled OFF, tada ON | OFF: žaidimo vaizdas. ON: jūsų nustatymai |
+| 12 | Peržiūrėkite kategorijas | Diagnostics nėra |
+| 13 | Perkraukite žaidimą, tada įkelkite ir kitą pasaulį | Nustatymai veikia be meniu, kategorija ta pati |
+| 14 | Įjunkite ir Phoenix Global Illumination 0.1.5 | NUM / ir NUM * atidaro savo meniu, Restore Game Defaults viename nekeičia kito, Exposure comp. su Eye Adaptation tamsoje nemirga |
 
-Kartu su Phoenix Global Illumination:
-
-6. Įjunkite abu modus. NUM / atidaro šį meniu, NUM * atidaro GI meniu. Vienu metu atsidaro tik vienas.
-7. GI meniu įjunkite GI, Eye Adaptation ir Natural Vision. Šiame meniu nustatykite Exposure comp. +5 EV ir Saturation. Įeikite į tamsą, palaukite 10 s, grįžkite į šviesą. Tamsa neturi staiga pašviesėti ar mirgėti. Vaizdas turi atitikti 0.3.17 su tais pačiais nustatymais.
-8. Restore Game Defaults šiame meniu: GI meniu reikšmės turi likti. Tada nustatykite kelias reikšmes iš naujo ir paspauskite Restore Game Defaults GI meniu: šio meniu reikšmės turi likti.
-9. Pabandykite abu modus surikiuoti priešinga tvarka, jei žaidimas tai leidžia. Rezultatas turi būti toks pat.
+Jei kas nors nepavyksta, nurodykite žingsnio numerį. Žurnalas: `%USERPROFILE%\AppData\LocalLow\ProjectorGames\FortressCraftPhoenix\Player.log`.
 
 ## Žinomos ribos
 
-- **Išsaugoti nustatymai pradeda veikti tik pirmą kartą atidarius meniu po kiekvieno pasaulio įkėlimo.** Taip buvo ir 0.3.17. Kol neištaisyta, įėję į pasaulį du kartus paspauskite NUM /.
-- Eilutė matoma tik tada, kai žaidimas tą efektą tuo metu naudoja.
+- Ground reflections ir kiti atspindžių nustatymai patalpose (kambarių valdikliuose) gali grįžti į žaidimo reikšmes: žaidimas ten kas kadrą rašo zondo stiprumą. Po trijų bandymų modas nusileidžia iki kito kameros ar pasaulio pakeitimo.
+- Eilutė matoma tik tada, kai žaidimas tą efektą naudoja. Kai modas OFF, šviesų eilutės rodomos visada, bet užrakintos.
+- Kol vaikščiojate su vienu meniu, kito modo meniu atidarymas jį uždaro arba paslepia.
 - Po žaidimo atnaujinimo, kuris pakeis HDRP biblioteką, taškinių ir prožektorių šviesų slankikliai bus paslėpti, kol jie bus patikrinti iš naujo.

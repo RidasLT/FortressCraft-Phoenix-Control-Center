@@ -4,18 +4,22 @@ Evidence labels: **LIVE** (seen in the game), **OFFLINE** (production code run b
 
 ## This version
 
-- 0.1.0 has not run in the game. Its look, frame time, menu layout with the game's font and clipboard access are unverified.
+- 0.2.0 has not run in the game. Its look, frame time, input, menu layout with the game's font and clipboard access are unverified.
 - Settings of the older builds (`PhoenixUltraGI` folder) and their `PUG1-…` codes are not read.
 
-## Stored settings wait for the menu · OPEN, not fixed in 0.1.0
+## Stored settings waited for the menu · fixed in 0.2.0, OFFLINE
 
-**OFFLINE + SOURCE**, known since 0.3.13. The settings files are read at start, but nothing is applied until the menu is opened once. Leaving the world resets this, so the menu has to be opened again after each world load.
+Up to 0.1.0 `activated` in `src/Mod.cs` was set only when the menu opened. The owner's logs of 0.1.0 show it: values were applied only after `menu open`. `tests/HostTests/Host.cs` part 3 and `Stages.cs` part 5 cover the repair. **LIVE** confirmation is open.
 
-- Cause: `activated` in `src/Mod.cs` is set only when the menu opens, and is cleared whenever the game state is not `Playing`.
-- Confirmed by `tests/HostTests/Host.cs`, part 3: 120 frames in the world with stored settings, no change. After NumPad / all of them act.
-- Workaround: press NumPad / twice after loading a world.
-- Likely repair: set `activated` and call `section.Begin()` once the camera gate passes, if a stored setting differs from the default. It needs its own task and a live test, because it changes what happens during world loading.
-- Phoenix Global Illumination has the same behaviour for Eye Adaptation and Natural Vision.
+## Reflection settings inside rooms · OPEN
+
+**SOURCE**. `RoomController` writes the weight of its floor probe every frame. With Ground reflections OFF this mod sees a foreign write and gives back all held light values: floor, SSR and direct specular. Since 0.2.0 they are applied again three times, then the game keeps them until the camera or world changes. A lasting repair would have to treat each value separately. It needs its own task.
+
+- The floor roughness filter is stored as OFF when the game changes it on a probe. This was so before 0.2.0.
+
+## Two menus in one game
+
+- **SOURCE** · Phoenix Global Illumination 0.1.5 sets its menu aside when another menu takes the input, and shows it again as soon as the input is free. If its menu was open and the player starts to walk in this menu, the GI menu comes back and this one closes. Nothing is lost. A change would belong to the GI project.
 
 ## Limits of the controls
 

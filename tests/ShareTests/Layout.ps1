@@ -9,8 +9,8 @@ foreach($l in Get-Content $Texts){
   $max=0
   foreach($f in 'Arial','Segoe UI'){
     $face=[Windows.Media.Typeface]::new([Windows.Media.FontFamily]::new($f),[Windows.FontStyles]::Normal,$(if($b -eq '1'){[Windows.FontWeights]::Bold}else{[Windows.FontWeights]::Normal}),[Windows.FontStretches]::Normal)
-    $x=[Windows.Media.FormattedText]::new($t,[Globalization.CultureInfo]::InvariantCulture,'LeftToRight',$face,[double]$s*.85,[Windows.Media.Brushes]::Black,1.0)
-    if([int]$k -gt 1){$x.MaxTextWidth=[double]$w;$h=[math]::Round($x.Height/($face.FontFamily.LineSpacing*[double]$s*.85))/[int]$k;if($h -gt $max){$max=$h}}else{$r=$x.Width/[double]$w;if($r -gt $max){$max=$r}}
+    $x=[Windows.Media.FormattedText]::new($t,[Globalization.CultureInfo]::InvariantCulture,'LeftToRight',$face,[double]$s,[Windows.Media.Brushes]::Black,1.0)
+    if([int]$k -gt 1){$x.MaxTextWidth=[double]$w;$h=[math]::Round($x.Height/($face.FontFamily.LineSpacing*[double]$s))/[int]$k;if($h -gt $max){$max=$h}}else{$r=$x.Width/[double]$w;if($r -gt $max){$max=$r}}
   }
   $n++;if($max -gt 1){$bad++;"FAIL {0:p0} of the space: {1}" -f $max,$l}elseif($max -gt .93){"tight {0:p0}: {1}" -f $max,$l}
 }

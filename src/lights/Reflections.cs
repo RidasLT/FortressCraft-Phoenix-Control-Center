@@ -18,7 +18,9 @@ namespace PhoenixControlCenter
             return labels;
         }
         public string Title => "Reflections";
-        public string Status => c.Status + (prefs.Failed ? "   /   Settings file error" : prefs.Dirty ? "   /   Unsaved" : "");
+        public string Status => prefs.Failed ? "Light settings file error" : prefs.Dirty ? "Unsaved" : "Arrow resets one slider";
+        // The mod is OFF: the rows show the stored values and are locked.
+        internal bool Parked {get;set;}
         public IReadOnlyList<Parameter> Parameters { get; }
         internal Reflections(Controls controls, Preferences settings)
         {
@@ -42,6 +44,9 @@ namespace PhoenixControlCenter
                 new Parameter("Capture specular",()=>new Reading(CaptureCount>0,c.Ground && c.Percent>0,prefs.Capture,""),
                     v=>{prefs.Capture=v;prefs.Dirty=true;ModLog.Write($"Floor capture specular requested={v}%");},"%",0,100)
             };
+            var stored=new System.Func<int>[]{()=>prefs.Ground?1:0,()=>prefs.Percent,()=>prefs.Spec?1:0,()=>prefs.Ssr?1:0,()=>prefs.Spot?1:0,()=>prefs.Filter?1:0,
+                ()=>prefs.Softness,()=>prefs.PointPower,()=>prefs.SpotPower,()=>prefs.PointSoft,()=>prefs.Capture};
+            for(int i=0;i<stored.Length;i++)Parameters[i].Park(()=>Parked,stored[i]);
             foreach(int index in new[]{1,7,8,10})Parameters[index].Relative(false);
             foreach(int index in new[]{6,9})Parameters[index].Relative(true);
             Parameters[1].ResetOne=()=>Floor(c.Ground,Parameters[1].Native());
@@ -67,7 +72,6 @@ namespace PhoenixControlCenter
             else { specPending = false; prefs.Spec = desired; }
             prefs.Dirty = true;
         }
-        internal bool HasSsrRow => Gate(true).Supported;
         internal bool Pending => floorPending || specPending || ssrPending;
         internal void Begin()
         {

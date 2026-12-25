@@ -28,6 +28,9 @@ namespace PhoenixGlobalIllumination
 {
     internal sealed class ExposureHistory{internal ExposureHistory(Action<int,float> s){Feed.Exposed=s;} internal bool Reset(HDCamera c)=>Time.frameCount%1000==40; internal void Request(HDCamera c,int f)=>Feed.History(f);}
     internal sealed class SceneMeter{internal bool Broken=>false;internal SceneMeter(Action<float> s){Feed.Metered=s;} internal void Request()=>Feed.Meter(Time.frameCount);}
+#if !RECORD
+    internal static class PlantFinder{internal static void Find(Vector3 eye,float range,List<GameObject> into)=>into.Clear();}
+#endif
 }
 static class Coexist
 {
@@ -74,6 +77,8 @@ static class Coexist
         internal void Remove(){RenderPipelineManager.beginCameraRendering-=Begin;RenderPipelineManager.endCameraRendering-=End;Panel.Release();}
         void Begin(ScriptableRenderContext c,Camera cam)=>Panel.Begin(cam); void End(ScriptableRenderContext c,Camera cam)=>Panel.End();
     }
+    // Adaptive Light Glare came with GI 0.1.5. It writes no HDRP value, and the recorded 0.3.17 does not know it.
+    static List<PhoenixGlobalIllumination.ShareItem> Theirs(Gi g)=>g.Panel.ShareItems().Where(i=>!System.Text.RegularExpressions.Regex.IsMatch(i.Key,"/(Adaptive Light Glare|Glare Reduction|Activation Distance)$")).ToList();
     static List<PhoenixControlCenter.ShareItem> Items(PhoenixControlCenter.PhoenixControlCenterMod m)=>
         ((PhoenixControlCenter.GraphicsPanel)m.GetType().GetField("graphics",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).GetValue(m)).ShareItems().ToList();
     // order: 0 = this mod registered first, 1 = GI registered first, 2 = as 1 but with this mod's callback moved behind GI's (what would happen without Awake).
@@ -92,14 +97,14 @@ static class Coexist
                 RenderPipelineManager.beginCameraRendering-=hook;RenderPipelineManager.beginCameraRendering+=hook;
             }
             HostTests.Press(m,KeyCode.KeypadDivide);HostTests.Press(m,KeyCode.KeypadDivide);
-            var mine=Items(m);var theirs=g.Panel.ShareItems().ToList();var set=Settings(n,mine.Select(i=>(i.Key,i.Min,i.Max)).Concat(theirs.Select(i=>(i.Key,i.Min,i.Max))));
+            var mine=Items(m);var theirs=Theirs(g);var set=Settings(n,mine.Select(i=>(i.Key,i.Min,i.Max)).Concat(theirs.Select(i=>(i.Key,i.Min,i.Max))));
             var native=Scene.State();
             if(order<2){foreach(var i in mine)i.Set(set[i.Key]);foreach(var c in HostTests.Frame(m).Where(x=>native[x.Key]!=x.Value))cc.Add(c.Key);foreach(var i in mine)i.Set(null);}
             foreach(var i in mine)i.Set(set[i.Key]);foreach(var i in theirs)i.Set(set[i.Key]);
             Clock(n);var all=new StringBuilder();float ev=0;
             for(int f=0;f<Frames;f++)
             {
-                Time.frameCount++;Time.Now+=1/60.0;Feed.Deliver();HostTests.Call(m,"LateUpdate");g.Panel.Check();
+                Time.frameCount++;Time.Now+=1/60.0;Feed.Deliver();HostTests.Call(m,"LateUpdate");g.Panel.Check();g.Panel.Glare(Scene.Cam,default,null,1/60f,Time.Now);
                 RenderPipelineManager.Render(Scene.Cam,null,()=>{all.Append(Dump(Scene.State()));if(f==60)ev=Target(-8.5f);});restored&=Scene.Same(native,Scene.State());
             }
             o.Add(Line(n,all,set,ev));

@@ -1,10 +1,24 @@
-# 0.1.0 · 2026-12-24 · testuojama
+# 0.2.0 Public Edition · 2026-12-25 · testuojama
 
-Pirmoji savarankiška versija. Iškelta iš bendros 0.3.17, naujų grafikos funkcijų nėra.
+Grafikos valdikliai, jų ribos, numatytosios reikšmės ir nustatymų failai nepakeisti. 0.1.0 `PCC1-…` kodai tinka.
 
-- Aštuonios kategorijos: Reflections, Spot Lights, Point Lights, Surface Lighting, Colors, Lighting, Atmosphere, Post Processing. Valdikliai, ribos, numatytosios reikšmės ir atstatymas tokie patys kaip 0.3.17.
-- Penkios šešėlių eilutės (Sun shadows, Sun softness, Contact shadows, Contact intensity, Contact distance) perkeltos iš atskiros „Shadows“ kortelės į Lighting pabaigą.
-- Pašalinta: Global Illumination, Eye Adaptation, Natural Vision, GI View, Live Tuning ir jų diagnostika. Jie yra atskirame mode Phoenix Global Illumination.
-- Savas mod ID `InferSSD.PhoenixControlCenter`, nustatymų aplankas `PhoenixControlCenter` ir kodo žymė `PCC1-`. Senų versijų nustatymai ir `PUG1-…` kodai neskaitomi.
-- Share Settings eksportuoja 48 šio modo nustatymus vienu kodu. GI ir Eye kodų eilučių nebėra.
-- Kameros funkcija prijungiama anksčiau nei kituose moduose, todėl Phoenix Global Illumination visada mato Exposure comp. reikšmę.
+**Pataisyta**
+
+- Išsaugoti nustatymai pradeda veikti įkėlus pasaulį. Meniu atidaryti nebereikia.
+- Kamera, šešėliai ar grindų atspindžių zondai, kurie atsiranda vėliau, taip pat gauna savo reikšmes. Kitas pasaulis veikia be žaidimo perkrovimo.
+- Jei žaidimas perrašo šviesų reikšmę (pvz., pakeitus grafikos kokybę), ji pritaikoma dar iki trijų kartų kas dvi sekundes, tada paliekama žaidimui. Anksčiau ji dingdavo iki kito meniu atidarymo.
+
+**Nauja**
+
+- „Mod Enabled“ ON/OFF meniu viršuje. OFF grąžina žaidimo vaizdą ir sustabdo darbą, nustatymai lieka.
+- Dešinysis pelės klavišas leidžia vaikščioti ir dairytis su atidarytu meniu. Statyba, kasimas ir mašinos tuo metu išjungti.
+- Meniu prisimena kategoriją (ir po žaidimo perkrovimo) bei kiekvienos kategorijos slinkties vietą.
+- Alt+Tab ir žaidimo pauzė meniu tik paslepia, grįžus jis vėl atsiranda.
+- Kompaktiškas langas: visos aštuonios kategorijos matomos iš karto, vienuolika eilučių, versija antraštėje. Jungikliai ir pasirinkimai taip pat turi atstatymo rodyklę.
+
+**Pašalinta**
+
+- Diagnostics kategorija ir jos kodas.
+- Mygtukas „Graphics >“: jo nebereikia.
+
+**Pakeisti testai:** meniu praradus langą anksčiau užsidarydavo, dabar pasislepia; patikra, kuri fiksavo paleidimo defektą, dabar reikalauja teisingo elgesio; lango matmenys tikrinami pagal naują išdėstymą. 0.3.17 palyginimo failai nepakeisti.

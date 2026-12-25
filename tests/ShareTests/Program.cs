@@ -75,24 +75,25 @@ static partial class ShareTests
     static void Texts(string dir,string file)
     {
         var w=new World(Path.Combine(dir,"t"));var o=new List<string>();void Add(int width,int size,bool bold,int lines,string t){string l=$"{width}|{size}|{(bold?1:0)}|{lines}|{t}";if(t!="" && !o.Contains(l))o.Add(l);}
-        void Page(){foreach(var p in w.Share.Parameters){var r=p.Read();if(!r.Supported)continue;Add(p.Heading?600:p.Button!=null?340:p.Wide?290:220,p.Button!=null || !p.Heading && !p.Wide?22:20,!p.Heading && !p.Wide,1,p.Name);Add(p.Wide?360:p.Diagnostic?320:180,18,false,1,r.Applied);if(p.Button!=null)Add(118,20,true,1,p.Button);}}
+        void Page(){foreach(var p in w.Share.Parameters){var r=p.Read();if(!r.Supported)continue;Add(p.Heading?Layout.Heading:p.Button!=null?Layout.ButtonName:p.Wide?Layout.WideName:Layout.Name,p.Heading || p.Wide?Layout.Chip:Layout.Main,!p.Heading && !p.Wide,1,p.Name);Add(p.Wide?Layout.WideApplied:p.ReadOnly?Layout.Info:Layout.ButtonApplied,Layout.Small,false,1,r.Applied);if(p.Button!=null)Add(Layout.Button,Layout.Chip,true,1,p.Button);}}
         Page();
         foreach(bool top in new[]{false,true}){var v=w.Items.Select(i=>(int?)(top?i.Max:i.Min)).ToArray();w.Load(w.Items.Select(i=>(int?)(top?i.Min:i.Max)).ToArray());w.Import(ShareCode.Encode(w.Items,v,"100.100.100"));w.Press("Preview Changes");Page();w.Press("Apply Settings");Page();}
         w.Load(w.Items.Select(i=>i.Optional?null:(int?)i.Min).ToArray());w.Import(ShareCode.Encode(w.Items,w.Items.Select(i=>(int?)i.Min).ToArray()));w.Press("Preview Changes");Page();
-        foreach(string l in Sink.Lines.Where(l=>l.StartsWith("share ") && !l.StartsWith("share restore") && !l.StartsWith("share undo") && !l.Contains("Exception")))Add(700,18,false,2,l.StartsWith("share refused: ")?"!   "+l.Substring(15):l.Substring(6));
-        foreach(var t in new[]{"Graphics  >","<  Lighting & probes","<  Back"})Add(186,20,true,1,t);Add(160,20,true,1,"Share Settings");Add(230,20,true,1,"Restore Game Defaults");Add(96,18,true,1,"   NUM /");
-        Add(118,23,true,1,"PHOENIX");Add(300,23,true,1,"CONTROL CENTER");
-        var pages=w.Pages();
-        for(int i=0;i<pages.Length;i++)
+        foreach(string l in Sink.Lines.Where(l=>l.StartsWith("share ") && !l.StartsWith("share restore") && !l.StartsWith("share undo") && !l.Contains("Exception")))Add(Layout.Body,Layout.Small,false,2,l.StartsWith("share refused: ")?"!   "+l.Substring(15):l.Substring(6));
+        const string gpu="Recent GPU 100.00 ms";
+        foreach(string l in new[]{Surface.WalkStatus,Surface.NothingHere,Surface.ModOff+gpu,"Arrow resets one slider     /     "+gpu,"Arrow resets one slider","Light settings file error","Graphics settings file error"})Add(Layout.Body,Layout.Small,false,2,l);
+        Add(Layout.Brand,Layout.Title,true,1,"PHOENIX");Add(Layout.Product,Layout.Title,true,1,"CONTROL CENTER");Add(Layout.Version,Layout.Small,false,1,Surface.VersionText);Add(Layout.ModName,Layout.Small,false,1,"Mod Enabled");Add(Layout.ModChip,Layout.Chip,true,1,"OFF");
+        Add(Layout.Share,Layout.Chip,true,1,"Share Settings");Add(Layout.Defaults,Layout.Chip,true,1,"Restore Game Defaults");Add(Layout.Key,Layout.Small,false,1,Surface.KeysMenu);Add(Layout.Key,Layout.Small,false,1,Surface.KeysWalk);
+        foreach(string state in new[]{"No active floor probe","Floor probes","Camera off","Reading…","No active spots","All views · 1000","Planar · 100","No target","Override"})Add(Layout.CycleApplied,Layout.Small,false,1,state);
+        foreach(var page in w.Pages())
         {
-            bool graphics=i>=pages.Length-4;Add(graphics?112:pages[i].Title=="Surface Lighting"?164:128,graphics?17:20,true,graphics?2:1,pages[i].Title);
-            foreach(var p in pages[i].Parameters)
+            Add(Layout.Tab,Layout.Chip,true,1,page.Title);
+            foreach(var p in page.Parameters)
             {
-                if(p.Name=="Spotlight highlight softness"){Add(220,19,true,1,"Spotlight highlight");Add(220,19,true,1,"softness");}else Add(p.IsSwitch || p.Cycle?346:220,22,true,1,p.Name);
-                if(p.Diagnostic)continue;
-                if(p.Cycle)for(int v=p.Min;v<=p.Max;v++)Add(142,20,true,1,p.Format(v)+" >");
-                else if(!p.IsSwitch)foreach(int v in new[]{p.Min,p.Min+1,p.Max-1,p.Max})Add(94,22,true,1,p.Display(v));
-                if(p.ResetOne!=null)Add(700,18,false,1,p.Name+"    /    Game: "+(p.NativeLabel?.Invoke()??p.Display(p.Native()))+"    /    Reset one");
+                Add(Layout.Name,Layout.Main,true,1,p.Name);
+                if(p.Cycle)for(int v=p.Min;v<=p.Max;v++)Add(Layout.Cycle,Layout.Chip,true,1,p.Format(v)+" >");
+                else if(!p.IsSwitch)foreach(int v in new[]{p.Min,p.Min+1,p.Max-1,p.Max})Add(Layout.Value,Layout.Main,true,1,p.Display(v));
+                if(p.ResetOne!=null)Add(Layout.Body,Layout.Small,false,2,p.Name+"    /    Game: "+(p.NativeLabel?.Invoke()??p.Display(p.Native()))+"    /    Reset one");
             }
         }
         File.WriteAllLines(file,o);
@@ -110,6 +111,13 @@ static partial class ShareTests
         Check(w.Graphics.Pages(Array.Empty<ISection>()).SelectMany(t=>t.Parameters).Select(p=>p.Name).OrderBy(x=>x).SequenceEqual(w.Graphics.ShareItems().Select(i=>i.Label).OrderBy(x=>x)) && w.Section.Parameters.Count==w.Section.ShareItems().Count(),"every row of the eight categories is in it");
         string print=$"{ShareCode.Fingerprint(items):X8}";
         Check(print==File.ReadAllText(Path.Combine(Meta("Root"),"tests/ShareTests/schema-1.txt")).Trim(),"the list is the one recorded for schema 1 (a changed list needs a new schema number)",print);
+
+        foreach(string l in File.ReadAllLines(Path.Combine(Meta("Root"),"tests/ShareTests/released-codes.txt")).Where(l=>!l.StartsWith("#")))
+        {
+            var x=l.Split(' ',3);var r=new World(Path.Combine(dir,"r"+x[1].GetHashCode()));r.Load(Random(r,9));r.Import(x[1]);r.Press("Apply Settings");r.Store();var f=r.Files();
+            string got=string.Join(";",new[]{f["lights-v1.cfg"].Trim()}.Concat(f["graphics-v1.cfg"].Split('\n',StringSplitOptions.RemoveEmptyEntries).Select(t=>t.Trim()).OrderBy(t=>t,StringComparer.Ordinal)));
+            Check(!r.Share.Warning && got==x[2],"a code of the released "+x[0]+" gives the same settings",got==x[2]?"":got);
+        }
 
         System.Console.WriteLine("--- 2. round trip");
         bool ok=true;int longest=0;

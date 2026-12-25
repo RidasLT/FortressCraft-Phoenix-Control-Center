@@ -23,7 +23,7 @@ static partial class HostTests
                 Check(!got.Any(l=>l.Contains("NOT RESTORED")),"every frame gives the native values back");
                 Check(got.Count(l=>l.Contains('='))>500,"the comparison is not empty");
             }
-            else if(a[0]=="host")Run(dir);
+            else if(a[0]=="host"){MenuRules(dir);Run(dir);}
 #endif
 #if COEXIST || RECORD
             else if(a[0]=="coexist")Coexist.Run(dir,a[1]);

@@ -20,7 +20,6 @@ static partial class ShareTests
         "Spot Lights: Spotlight specular, Spot specular level 0..100, Spotlight highlight softness 0..100",
         "Point Lights: Point specular 0..100, Point softness 0..100",
         "Surface Lighting: Direct specular",
-        "Diagnostics: Player light pass, Point / spot specular, Point / spot softness, Floor probes, Floor capture, SSR",
         "Colors: Saturation -100..100, Contrast -100..100, Temperature -100..100, Tint -100..100, Hue shift -180..180",
         "Lighting: Exposure comp. -50..50, Indirect diffuse 0..200, AO intensity 0..400, AO radius 25..500, Sun intensity 0..100, Sun color R 0..255, Sun color G 0..255, Sun color B 0..255, Sun shadows 0..100, Sun softness 25..200, Contact shadows, Contact intensity 0..100, Contact distance 1..200",
         "Atmosphere: Fog density 0..200, Volumetric fog, Fog color R 0..255, Fog color G 0..255, Fog color B 0..255, Sky fog tint R 0..255, Sky fog tint G 0..255, Sky fog tint B 0..255",
@@ -41,10 +40,10 @@ static partial class ShareTests
         Check(hidden.Length==0 && typeof(FortressCraftMod).BaseType==typeof(UnityEngine.MonoBehaviour),"the game's base class has no Unity message that this mod would hide",string.Join(", ",hidden));
         var w=new World(Path.Combine(dir,"m"));var pages=w.Pages();
         var got=pages.Select(p=>p.Title+": "+string.Join(", ",p.Parameters.Select(r=>r.Name+(r.IsSwitch?"":$" {r.Min}..{r.Max}")))).ToArray();
-        Check(got.SequenceEqual(Menu),"menu: the eight categories and Diagnostics, every row and range",got.SequenceEqual(Menu)?pages.Sum(p=>p.Parameters.Count)+" rows":"\n"+string.Join("\n",got));
-        var rows=pages.Where(p=>p.Title!="Diagnostics").SelectMany(p=>p.Parameters).ToArray();
+        Check(got.SequenceEqual(Menu),"menu: the eight categories, every row and range, no Diagnostics",got.SequenceEqual(Menu)?pages.Sum(p=>p.Parameters.Count)+" rows":"\n"+string.Join("\n",got));
+        var rows=pages.SelectMany(p=>p.Parameters).ToArray();
         Check(rows.Length==48 && rows.Where(r=>!r.IsSwitch || w.Graphics.Pages(Array.Empty<ISection>()).Any(p=>p.Parameters.Contains(r))).All(r=>r.ResetOne!=null && r.Native!=null && r.NativeLabel!=null),"every slider and every graphics switch has its own reset and default marker");
-        Check(pages.Single(p=>p.Title=="Diagnostics").Parameters.All(p=>!p.Read().Enabled),"Diagnostics is read-only");
+        Check(rows.All(r=>!r.ReadOnly),"every row of a category is a control");
         var files=Directory.GetFiles(src,"*.*",SearchOption.AllDirectories);
         Check(files.All(f=>!Regex.IsMatch(File.ReadAllText(f),@"Astra|Cave0|Phoenix-Ultra-GI|PhoenixUltraGI|PhoenixReflections|Phoenix-Global-Illumination|AI-Projects")),"no source names the old project or a path of another one",files.Length+" files");
         Check(files.Where(f=>f.EndsWith(".cs")).All(f=>!Regex.IsMatch(Regex.Replace(File.ReadAllText(f),"//.*",""),@"EyeAdaptation|NaturalVision|NativeObserver|ComputeShader|AssetBundle|ColorCurves|ShadowsMidtones|LiveSession|\bGI\b")),"no code of GI, Eye Adaptation, Natural Vision or Live Tuning");
@@ -63,5 +62,6 @@ static partial class ShareTests
         string Owner(MemberReference m)=>m.Parent.Kind==HandleKind.TypeReference?md.GetString(md.GetTypeReference((TypeReferenceHandle)m.Parent).Name):"";
         var exposure=md.MemberReferences.Select(h=>md.GetMemberReference(h)).Where(m=>Owner(m)=="Exposure").Select(m=>md.GetString(m.Name)).Distinct().ToArray();
         Check(exposure.SequenceEqual(new[]{"compensation"}),"of Exposure it touches only the compensation",string.Join(", ",exposure));
+        Public(a,md);
     }
 }

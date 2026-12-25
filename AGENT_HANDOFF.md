@@ -1,28 +1,27 @@
 # Handoff
 
-State on 2026-12-24: **0.1.0 is packaged for testing. Nothing is installed. Work stopped, waiting for the owner's test in the game.**
+State on 2026-12-25: **0.2.0 Public Edition is packaged for testing. Nothing was installed, started, uploaded or committed.**
 
 ## What was done
 
-The eight graphics categories of the combined build 0.3.17 were moved into this project. It is an extraction: no new graphics function, the same menu design. Every file and its origin is in the [manifest](docs/EXTRACTION_MANIFEST.md). Three things differ from 0.3.17 on purpose:
-
-- The five shadow rows were a ninth tab, "Shadows". They are now the last rows of Lighting, because the approved menu has eight categories.
-- The camera hook is added in `Awake()`, so this mod runs before Phoenix Global Illumination in every load order. The reason is in [ARCHITECTURE.md](docs/ARCHITECTURE.md).
-- Own ID, settings folder, file format and share code. Older settings and codes are not read.
+- The start defect of 0.1.0 was proven with the owner's logs and a failing test (`logs/2026-12-25-public/red-initialization.txt`), then repaired in `src/Mod.cs`.
+- `MenuLife`, `MenuState`, `Layout`, `MasterSwitch` and the window follow Phoenix Global Illumination 0.1.5, where they passed in the game. They are own copies: the projects stay independent.
+- The doubles in `tests/HostTests/Unity.cs` were extended, because the GI 0.1.5 sources no longer compiled with them. The recorded 0.3.17 baselines and share schema 1 are unchanged.
 
 ## Read before you change something
 
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): parts, settings, HDRP ownership, compatibility.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): start, Mod Enabled, menu, HDRP ownership, compatibility.
 - [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md): limits, open questions, constraints that earlier work paid for.
 - [docs/research/README.md](docs/research/README.md): which report explains which part of the code.
 
-## Next steps, each needs the owner's decision
+## Next steps, each needs the owner
 
-1. Owner's test of 0.1.0 with the steps in `releases/testing/v0.1.0/STATUS.md`, alone and together with Phoenix Global Illumination.
-2. If it passes and the owner approves it: copy the folder to `releases/stable/v0.1.0`, verify the SHA-256, update `releases/README.md`.
-3. **Recommended next change:** let stored settings act without opening the menu. The cause is known (`activated` in `src/Mod.cs`), and `tests/HostTests/Host.cs`, part 3, already pins the present behaviour. Phoenix Global Illumination has the same defect.
+1. Live test, 14 steps in `releases/testing/v0.2.0/STATUS.md`. Ask for `Player.log` only if a step fails, and keep it out of the project.
+2. Approval of the description, the cover and the screenshots.
+3. Approval of the exact ZIP as stable, then the private upload.
 
 ## Practical notes
 
 - `tests/Run-Tests.ps1` builds the DLL that `tools/Package.py` packages. Do not build `src/` again between the two.
 - `tools/Package.py` needs a test run with `-GiProject`.
+- The Workshop description is part of `src/mod.config`. A changed description means a new package version, or a separately approved `mod.config` as in the GI release.

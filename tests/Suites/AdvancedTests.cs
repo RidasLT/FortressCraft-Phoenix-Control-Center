@@ -17,8 +17,8 @@ class AdvancedTests
             var c=new Controls{Sampled=true,SpecEffective=true};
             var s=new Reflections(c,prefs);
             var pages=s.Pages();
-            Check(pages.Length==5 && pages[4].Parameters.All(x=>x.Diagnostic && !x.Read().Enabled));
-            Check(pages.Take(4).SelectMany(x=>x.Parameters).Distinct().Count()==11);
+            Check(pages.Length==4 && pages.All(x=>x.Title!="Diagnostics"));
+            Check(pages.SelectMany(x=>x.Parameters).Distinct().Count()==11);
             var soft=s.Parameters[9];var capture=s.Parameters[10];
             Check(!soft.Read().Supported && !capture.Read().Supported);
             s.Softness.Ready=true;s.PointCount=1;s.CaptureCount=4;

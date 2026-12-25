@@ -6,7 +6,6 @@ namespace PhoenixControlCenter
     internal sealed partial class Reflections
     {
         internal int PointCount, CaptureCount;
-        internal string CaptureStatus="No paired pass";
         internal Preferences Settings=>prefs;
         internal Controls Targets=>c;
         internal static bool PointFloor(in SpotRecord row,int value,out float result)
@@ -28,16 +27,14 @@ namespace PhoenixControlCenter
         }
         internal sealed class Page:ISection
         {
-            internal readonly Reflections Owner;
+            readonly Reflections owner;
             public string Title{get;}
-            public string Status=>Owner.Status;
+            public string Status=>owner.Status;
             public IReadOnlyList<Parameter> Parameters{get;}
             internal Page(Reflections owner,string title,params Parameter[] parameters)
-            {Owner=owner;Title=title;Parameters=parameters;}
-            public void RestoreDefaults()=>Owner.RestoreDefaults();
+            {this.owner=owner;Title=title;Parameters=parameters;}
+            public void RestoreDefaults()=>owner.RestoreDefaults();
         }
-        static Parameter Info(string name,Func<string> read)=>new Parameter(name,
-            ()=>new Reading(true,false,0,read()),_=>{}){Diagnostic=true};
         internal ISection[] Pages()
         {
             var p=Parameters;
@@ -45,15 +42,7 @@ namespace PhoenixControlCenter
                 new Page(this,"Reflections",p[0],p[1],p[3],p[5],p[10]),
                 new Page(this,"Spot Lights",p[4],p[8],p[6]),
                 new Page(this,"Point Lights",p[7],p[9]),
-                new Page(this,"Surface Lighting",p[2]),
-                // Read-only values of the light passes.
-                new Page(this,"Diagnostics",
-                Info("Player light pass",()=>Softness.Ready?"Paired":"Inactive"),
-                Info("Point / spot specular",()=>Softness.Ready?$"{Points.Count} / {Spots.Count}":"Unavailable"),
-                Info("Point / spot softness",()=>Softness.Ready?$"{PointCount} / {Softness.Count}":"Unavailable"),
-                Info("Floor probes",()=>c.Count.ToString()),
-                Info("Floor capture",()=>CaptureStatus),
-                Info("SSR",()=>!c.Sampled?"Waiting":c.SsrEffective?"Active":"Inactive"))
+                new Page(this,"Surface Lighting",p[2])
             };
         }
     }

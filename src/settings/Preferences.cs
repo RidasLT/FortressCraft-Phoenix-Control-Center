@@ -11,6 +11,10 @@ namespace PhoenixControlCenter
         internal int Percent = 100, PointPower=100, SpotPower=100, PointSoft, Capture=100, Softness;
         internal bool Dirty, Failed;
         internal bool Spot = true, Filter;
+        // True when any value differs from the game's own: reason enough to start without the menu.
+        internal bool Wanted => LightRecords || !Ground || Percent!=100 || !Spec || !Ssr || Filter;
+        // The values that need the private light buffer.
+        internal bool LightRecords => !Spot || Softness>0 || PointPower<100 || SpotPower<100 || PointSoft>0 || Capture<100;
         readonly string file;
         readonly Action<string> log;
         // Format 1: version|ground|floor %|direct specular|ssr|spot specular|floor filter|spot softness|point %|spot %|point softness|capture %

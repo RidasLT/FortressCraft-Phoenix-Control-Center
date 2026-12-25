@@ -3,7 +3,7 @@
      -p:GiProject=<folder of Phoenix Global Illumination> adds its exposure sources, read in place, for the coexistence test. -->
 <PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType><LangVersion>latest</LangVersion><TreatWarningsAsErrors>true</TreatWarningsAsErrors><EnableDefaultCompileItems>false</EnableDefaultCompileItems><NoWarn>CS0649</NoWarn></PropertyGroup>
 <ItemGroup><Compile Include="Unity.cs;Game.cs;Scene.cs;Sweep.cs;Program.cs"/></ItemGroup>
-<ItemGroup><Compile Include="Host.cs;Doubles.cs;../../src/**/*.cs" Exclude="../../src/menu/Surface.cs;../../src/lights/SoftnessPass.cs;../../src/lights/Capture.cs"/></ItemGroup>
+<ItemGroup><Compile Include="Host.cs;Stages.cs;MenuRules.cs;Doubles.cs;../../src/**/*.cs" Exclude="../../src/menu/Surface.cs;../../src/lights/SoftnessPass.cs;../../src/lights/Capture.cs"/></ItemGroup>
 <PropertyGroup Condition="'$(GiProject)'!=''"><DefineConstants>$(DefineConstants);COEXIST</DefineConstants></PropertyGroup>
-<ItemGroup Condition="'$(GiProject)'!=''"><Compile Include="Coexist.cs;$(GiProject)/src/exposure/*.cs;$(GiProject)/src/settings/SettingsState.cs;$(GiProject)/src/settings/ShareCode.cs;$(GiProject)/src/menu/Contract.cs;$(GiProject)/src/ModLog.cs" Exclude="$(GiProject)/src/exposure/ExposureHistory.cs;$(GiProject)/src/exposure/SceneMeter.cs;$(GiProject)/src/exposure/ExposureReader.cs"/></ItemGroup>
+<ItemGroup Condition="'$(GiProject)'!=''"><Compile Include="Coexist.cs;$(GiProject)/src/exposure/*.cs;$(GiProject)/src/settings/SettingsState.cs;$(GiProject)/src/settings/ShareCode.cs;$(GiProject)/src/menu/Contract.cs;$(GiProject)/src/ModLog.cs" Exclude="$(GiProject)/src/exposure/ExposureHistory.cs;$(GiProject)/src/exposure/SceneMeter.cs;$(GiProject)/src/exposure/ExposureReader.cs;$(GiProject)/src/exposure/PlantFinder.cs"/></ItemGroup>
 </Project>

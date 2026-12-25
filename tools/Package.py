@@ -17,7 +17,7 @@ def need(ok, why):
 ver = re.search(r'<Version>([\d.]+)</Version>', text(root/'src/PhoenixControlCenter.csproj')).group(1)
 for d in ('stable', 'testing'): need(not (root/'releases'/d/('v'+ver)).exists(), f'version {ver} exists in releases/{d}')
 cfg = ET.parse(root/'src/mod.config')
-need(cfg.findtext('Id') == ID and cfg.findtext('Version') == '1' and f'Version {ver}' in cfg.findtext('Description'), 'mod.config identity or version')
+need(cfg.findtext('Id') == ID and cfg.findtext('Version') == '1' and f'[b]Version:[/b] {ver} Public Edition' in cfg.findtext('Description'), 'mod.config identity or version')
 need(f'Version="{ver}"' in text(root/'src/settings/ShareCode.cs'), 'version in ShareCode.cs')
 
 dll = root/'build/bin/PhoenixControlCenter/Release/netstandard2.1'/(ID + '.dll')
@@ -36,7 +36,7 @@ for f in extra.values(): need(f.is_file(), 'missing ' + f.name)
 
 payload = {f'{ID}/1/mod.config': root/'src/mod.config', f'{ID}/1/plugin_{ID}.dll': dll}
 out = root/'releases/testing'/('v'+ver); out.mkdir(parents=True)
-z = out/f'Phoenix-Control-Center-{ver}.zip'
+z = out/f'Phoenix-Control-Center-{ver}-Public.zip'
 with zipfile.ZipFile(z, 'x', zipfile.ZIP_DEFLATED) as a:
     for n, f in payload.items(): a.write(f, n)
 with zipfile.ZipFile(z) as a:

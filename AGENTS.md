@@ -28,12 +28,16 @@ One native FortressCraft Phoenix mod: a menu for the game's own reflections, spo
 | `backups/<date>-<task>/` | Versioned backups with checksums. Create a new folder each time, never overwrite. |
 | `archive/` | Retired plans and experiments. Never delete. |
 | `releases/stable/`, `releases/testing/` | Ready-to-install packages, and nothing else |
+| `releases/workshop/v<version>/` | Texts, pictures and instructions for the Steam Workshop. No package. |
+| `docs/design/Steam-Workshop/` | Sources of the Workshop pictures. Own identity, genuine screenshots only. |
 
-No new files in the root except the existing documents. Create a directory only when it is needed: `backups/`, `archive/`, `releases/stable/`, `src/diagnostics/` and `tests/diagnostics/` do not exist yet, because nothing belongs there. Never leave a package in `build/`, a task folder or temp.
+No new files in the root except the existing documents. Create a directory only when it is needed: `archive/`, `releases/stable/`, `src/diagnostics/` and `tests/diagnostics/` do not exist yet, because nothing belongs there. Never leave a package in `build/`, a task folder or temp.
 
 ## Releases and versioning
 
 - Every package goes to `releases/testing/v<version>/`: the ZIP (`InferSSD.PhoenixControlCenter/1/{mod.config, plugin_InferSSD.PhoenixControlCenter.dll}`), `SHA256SUMS.txt`, `CHANGELOG.md` and `STATUS.md`. Further documents go to `extra/` in that folder.
+- There is one edition, the Public Edition. It has no Diagnostics page, Live Tuning, command files, screenshots, benchmarks or agent interface. `tests/ShareTests/Public.cs` checks the built DLL.
+- `src/mod.config` holds the Workshop description. The game sends it, the tags and the visibility to Steam with every upload.
 - Each package has a unique version. Never overwrite, rebuild or edit an existing package. `tools/Package.py` refuses an existing version.
 - To raise the version, change `<Version>` in the csproj, `Release.Version` in `src/settings/ShareCode.cs` and the description in `src/mod.config`. The manifest `<Version>` stays `1`, because it is the directory name.
 - `releases/stable/` receives a version only after the owner has tested that exact package in the game and approved it. Copy it and verify the SHA-256. Never rebuild it.

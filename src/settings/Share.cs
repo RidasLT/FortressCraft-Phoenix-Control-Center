@@ -33,14 +33,14 @@ namespace PhoenixControlCenter
             undo=ReadUndo();
             Parameter Button(string name,string label,Func<bool> enabled,Func<string> text,Action run)=>new Parameter(name,
                 ()=>new Reading(true,enabled(),0,text()),_=>Guarded(name,run)){Button=label};
-            Parameter Heading(string name)=>new Parameter(name,()=>new Reading(true,false,0,""),_=>{}){Diagnostic=true,Heading=true};
+            Parameter Heading(string name)=>new Parameter(name,()=>new Reading(true,false,0,""),_=>{}){ReadOnly=true,Heading=true};
             var rows=new List<Parameter>{
                 Heading("Export (copies a code)"),
                 Button("All graphics settings","Copy",()=>true,()=>all.Count+" settings",Export),
                 Heading("Import"),
                 Button("Paste settings code","Paste",()=>true,()=>pasted==null?"":pasted.Length+" characters",Paste),
                 Button("Validate code","Validate",()=>pasted!=null,()=>ready!=null?"Valid":Warning && pasted!=null?"Not valid":"",Validate),
-                new Parameter("Mod version",()=>new Reading(true,false,0,"this "+Release.Version+"   /   code "+from),_=>{}){Diagnostic=true},
+                new Parameter("Mod version",()=>new Reading(true,false,0,"this "+Release.Version+"   /   code "+from),_=>{}){ReadOnly=true},
                 Button("Preview Changes","Preview",()=>ready!=null,()=>ready==null?"":Changes()+" changes",Preview),
                 Button("Apply Settings","Apply",()=>ready!=null,()=>"",Apply),
                 Button("Undo Last Import","Undo",()=>undo!=null,()=>undo==null?"Nothing to undo":all.Count+" settings",Undo)
@@ -52,7 +52,7 @@ namespace PhoenixControlCenter
                     if(!preview || ready==null)return new Reading(false,false,0,"");
                     int? now=item.Get(),next=ready.Values[at];
                     return new Reading(now!=next,false,0,item.Text(now)+"   >   "+item.Text(next));
-                },_=>{}){Diagnostic=true,Wide=true});
+                },_=>{}){ReadOnly=true,Wide=true});
             }
             Parameters=rows;
         }

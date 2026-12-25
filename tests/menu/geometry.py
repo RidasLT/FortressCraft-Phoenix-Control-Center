@@ -1,28 +1,27 @@
-# Sizes of src/menu/Surface.cs: tab widths, row widths, window size and scrolling at six resolutions. No game file is read.
-import math
+# Window position, scrolling and slider steps with the dimensions of src/menu/Layout.cs at six resolutions. No game file is read.
+# Column widths and text sizes are checked by HostTests (part 0) and ShareTests/Layout.ps1.
+import math, re
 from pathlib import Path
-src = Path(__file__).resolve().parents[2].joinpath('src/menu/Surface.cs').read_text(encoding='utf-8')
-for token in ['Width = 732', 'RowHeight = 65, VisibleRows = 6', 'RowGap = 4, ExpandedRowHeight = 69', 'FixedHeight = 4 + 60 + 50 + 40 + 62', 'fontSize = size * .85f',
-              'module.Title=="Surface Lighting"?164:128', 'tab.style.marginRight = 4', 'tab.style.width=112', 'const int Span=306', 'Marker.style.left=3+(Span-18)*',
-              'p.IsSwitch || p.Cycle ? 346 : 220', 'p.Cycle?136:180', 'p.Cycle?142:p.Button!=null?118:102', 'Undo=Box(LineBox,46,42', 'p.ResetOne()', 'hint.NativeLabel',
-              'Text(header, "PHOENIX", 118', 'Text(header, "CONTROL CENTER", 300', 'Chip(footer,"Graphics  >",186)', 'Chip(footer,"Share Settings",160)', 'Chip(footer, "Restore Game Defaults", 230)',
-              '.045f, .054f, .067f', 'Orange = new Color(1, .43f, .07f)']:
-    assert token in src, token
-body = 732 - 32; scrolled = body - 16
-assert 4*128 + 164 + 5*4 <= body, 'light tabs'
-assert 4*112 + 4*4 <= body, 'graphics tabs'
-assert 14 + 346 + 180 + 102 + 14 <= scrolled and 14 + 346 + 136 + 142 + 14 <= scrolled, 'switch and choice rows'
-assert 14 + 220 + 306 + 94 + 46 <= scrolled, 'slider row'
-assert 14 + 290 + 360 <= scrolled and 14 + 220 + 320 <= scrolled and 14 + 340 + 180 + 118 + 14 <= scrolled, 'share and diagnostic rows'
-assert 18 + 30 + 118 + 300 + 44 + 14 <= 732 and 18 + 186 + 8 + 160 + 96 + 230 + 16 <= 732, 'header and footer'
+menu = Path(__file__).resolve().parents[2]/'src/menu'
+surface, text = (menu/f for f in ('Surface.cs', 'Layout.cs'))
+surface = surface.read_text(encoding='utf-8'); L = {}
+for line in re.findall(r'internal const int ([^;]+);', text.read_text(encoding='utf-8')):
+    for part in re.split(r',\s*(?=\w+=)', line):
+        name, value = part.split('=', 1); L[name.strip()] = int(eval(value.replace('/', '//'), {}, L))
+for token in ['.045f, .054f, .067f', 'Orange = new Color(1, .43f, .07f)', 'const int Span=Layout.Track, Knob=Layout.Knob', 'MenuState.Keep(Page, wanted = first)', 'first = Mathf.Clamp(wanted, 0, extra)']:
+    assert token in surface, token
+def zoom(w, h):
+    return max(.1, min(.82 + (min(h, w*9/16) - 1080)*(.38/1080), (w - 16)/L['Width'], (h - 16)/L['Height']))
 for w, h in [(1280,720), (1920,1080), (2560,1440), (3440,1440), (3840,2160), (5120,2160)]:
-    z = max(.1, .5*min(w/1500, h/920))
-    for ssr in (0, 1):
-        capacity, pitch = (7, 69) if ssr else (6, 65); height = 216 + capacity*pitch
-        assert (w/z - 732 - 24)*z > w/2 and height*z < h, 'window fits'
-        for t in [-1, 0, .25, .75, 1, 2]:
-            t = max(0, min(1, t)); assert 0 <= (w - 732*z)*t <= w - 732*z and 0 <= (h - height*z)*t <= h - height*z
-        for n in range(49): # every row of a page can be scrolled into view
-            assert set(range(n)) == {i for k in range(1 + max(0, n - capacity)) for i in range(k, min(k + capacity, n))}
-        track = 306*z; assert {round(100*min(1, x/track)) for x in range(math.ceil(track) + 1)} == set(range(101))
-print('PASS tab and row widths, window size and scrolling at 6 resolutions')
+    z = zoom(w, h); W = L['Width']*z; H = L['Height']*z
+    assert W < w and H < h, 'window fits'
+    if h >= 1080: assert w - W - 24*z > w/2, 'the middle of the picture stays free'
+    for t in [-1, 0, .25, .75, 1, 2]:
+        t = max(0, min(1, t)); assert 0 <= (w - W)*t <= w - W and 0 <= (h - H)*t <= h - H
+    for n in range(49): # every row of a page can be scrolled into view, from any remembered position
+        rows = L['Rows']; extra = max(0, n - rows)
+        assert set(range(n)) == {i for k in range(1 + extra) for i in range(k, min(k + rows, n))}
+        for wanted in (-3, 0, 5, 99): assert 0 <= max(0, min(wanted, extra)) <= extra
+    track = (L['Track'] - L['Knob'])*z
+    assert {round(100*min(1, x/track)) for x in range(math.ceil(track) + 1)} == set(range(101)), 'every percent can be reached'
+print('PASS window position, scrolling and slider steps at 6 resolutions')

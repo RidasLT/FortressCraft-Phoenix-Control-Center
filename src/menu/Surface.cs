@@ -22,17 +22,15 @@ namespace PhoenixControlCenter
         PanelSettings panel;
         GameObject host;
         UIDocument document;
-        const int Width = 732, BodyWidth = Width - 32, RowHeight = 65, VisibleRows = 6;
-        const int RowGap = 4, ExpandedRowHeight = 69;
-        const int FixedHeight = 4 + 60 + 50 + 40 + 62;
         VisualElement root, window, header, viewport, content, rail, thumb;
-        Label status, reset, exit, more, shareTab;
+        Label status, reset, exit, shareTab, mod, keys;
+        internal bool Walking; // the player walks, the rows only show their values
+        internal const string KeysMenu="NUM / closes    Right click: walk", KeysWalk="NUM / closes    Right click: menu",
+            WalkStatus="Walking. Building, digging and machines are off. Right click returns the mouse to the menu.";
+        readonly Parameter master; // "Mod Enabled"
         readonly Action defaults;
         readonly Func<string> timing;
-        bool graphics;
-        int split=>sections.Length-4; // the last four are the Graphics categories
-        bool chosen;
-        int selected, first, lastCount = -1;
+        int selected, first, wanted, empty, lastCount = -1; // wanted: the player's scroll position, also while rows are missing
         Row drag;
         bool moving, scrolling;
         Vector2 grab;
@@ -40,9 +38,10 @@ namespace PhoenixControlCenter
         // Relative travel persists across menu opens, without adding a graphics preference.
         static Vector2? placement;
         readonly List<Row> available = new List<Row>();
-        internal Surface(ISection[] modules,SettingsShare share,Func<string> timing,Action defaults) { this.share=share; this.timing=timing; sections = modules; this.defaults=defaults; }
+        internal Surface(ISection[] modules,SettingsShare share,Func<string> timing,Action defaults,Parameter master) { this.master=master; this.share=share; this.timing=timing; sections = modules; this.defaults=defaults; }
         internal bool Alive => host && document && document.isActiveAndEnabled &&
             document.rootVisualElement == root && root?.panel != null;
+        // A panel of its own above every panel of the game, with the theme of the topmost one. False while the game shows none.
         internal bool Open()
         {
             PanelSettings source = null;
@@ -58,7 +57,7 @@ namespace PhoenixControlCenter
             panel = Object.Instantiate(source);
             panel.sortingOrder = top + 1; panel.clearColor = false; panel.clearDepthStencil = false;
             panel.scaleMode = PanelScaleMode.ConstantPixelSize;
-            panel.scale = Zoom();
+            panel.scale = Layout.Zoom(Screen.width, Screen.height);
             host = new GameObject("Phoenix Control Center • Menu") { hideFlags = HideFlags.HideAndDontSave };
             host.SetActive(false);
             document = host.AddComponent<UIDocument>(); document.panelSettings = panel; host.SetActive(true);
@@ -66,54 +65,60 @@ namespace PhoenixControlCenter
             if (root == null) { Dispose(); return false; }
             root.style.flexGrow = 1;
             root.pickingMode = PickingMode.Position;
-            window = Box(root, Width, FixedHeight, Ink, 14);
+            window = Box(root, Layout.Width, Layout.Height, Ink, 10);
             window.style.position = Position.Absolute;
             window.style.overflow = Overflow.Hidden;
-            Box(window, Width, 4, Orange);
-            header = Strip(window, Width, 60);
-            header.style.paddingLeft = 18; header.style.paddingRight = 14;
-            var grip = Box(header, 30, 18, Ink);
-            for (int i = 0; i < 3; i++) Box(grip, 16, 2, Muted).style.marginBottom = 4;
-            Text(header, "PHOENIX", 118, 23, Orange, true);
-            Text(header, "CONTROL CENTER", 300, 23, White, true);
+            Box(window, Layout.Width, Layout.Accent, Orange);
+            header = Strip(window, Layout.Width, Layout.Header);
+            header.style.paddingLeft = Layout.Pad; header.style.paddingRight = Layout.Pad;
+            var grip = Box(header, Layout.Grip, 14, Ink);
+            for (int i = 0; i < 3; i++) Box(grip, 13, 2, Muted).style.marginBottom = 3;
+            Text(header, "PHOENIX", Layout.Brand, Layout.Title, Orange, true);
+            Text(header, "CONTROL CENTER", Layout.Product, Layout.Title, White, true);
+            Text(header, VersionText, Layout.Version, Layout.Small, Muted);
             Spacer(header);
-            exit = Chip(header, "×", 44);
-            var nav = Strip(window, Width, 50);
-            nav.style.paddingLeft = 16;
-            foreach (var module in sections)
+            Text(header, master.Name, Layout.ModName, Layout.Small, White);
+            mod = Chip(header, "", Layout.ModChip);
+            mod.style.marginRight = 10;
+            exit = Chip(header, "×", Layout.Close);
+            // Every category is always there, so the remembered one is never lost while its effects are missing.
+            var nav = Box(window, Layout.Width, Layout.Nav, Ink);
+            VisualElement line = null;
+            for (int i = 0; i < sections.Length; i++)
             {
-                var tab = Chip(nav, module.Title, module.Title=="Surface Lighting"?164:128);
-                tab.style.marginRight = 4;
-                if(tabs.Count>=split){tab.style.width=112;tab.style.fontSize=14;tab.style.whiteSpace=WhiteSpace.Normal;}
+                if (i % Layout.TabsInRow == 0) { line = Strip(nav, Layout.Width, Layout.TabRow); line.style.paddingLeft = Layout.Pad; }
+                var tab = Chip(line, sections[i].Title, Layout.Tab);
+                tab.style.marginRight = Layout.TabGap;
                 tabs.Add(tab);
             }
-            viewport = Strip(window, Width, 0);
-            viewport.style.paddingLeft = 16;
+            viewport = Strip(window, Layout.Width, 0);
+            viewport.style.paddingLeft = Layout.Pad;
             viewport.style.overflow = Overflow.Hidden;
-            content = Box(viewport, BodyWidth, 0, Ink);
-            rail = Box(viewport, 10, 0, Line, 5);
-            rail.style.marginLeft = 6;
-            thumb = Box(rail, 10, 0, Orange, 5);
+            content = Box(viewport, Layout.RowWidth, 0, Ink);
+            rail = Box(viewport, Layout.Rail, 0, Line, 4);
+            rail.style.marginLeft = Layout.RailGap;
+            thumb = Box(rail, Layout.Rail, 0, Orange, 4);
             thumb.style.position = Position.Absolute;
-            status = Text(window, "", BodyWidth, 18, Muted);
-            status.style.marginLeft = 16;
-            var footer = Strip(window, Width, 62);
-            footer.style.paddingLeft = 18; footer.style.paddingRight = 16;
-            more=Chip(footer,"Graphics  >",186);
-            more.style.marginRight=8;
-            shareTab=Chip(footer,"Share Settings",160);
+            status = Text(window, "", Layout.Body, Layout.Small, Muted);
+            status.style.height = Layout.Status;
+            status.style.marginLeft = Layout.Pad;
+            status.style.whiteSpace = WhiteSpace.Normal; // hints and Share messages may use both lines
+            var footer = Strip(window, Layout.Width, Layout.Footer);
+            footer.style.paddingLeft = Layout.Pad; footer.style.paddingRight = Layout.Pad;
+            shareTab=Chip(footer,"Share Settings",Layout.Share);
             Show(shareTab,share!=null);
-            Text(footer,"   NUM /",96,18,Muted,true);
+            keys=Text(footer,KeysMenu,Layout.Key,Layout.Small,Muted);keys.style.marginLeft=12;
             Spacer(footer);
-            reset = Chip(footer, "Restore Game Defaults", 230);
-            Select(0);
+            reset = Chip(footer, "Restore Game Defaults", Layout.Defaults);
+            sharing = MenuState.Sharing && share != null;
+            Select(MenuState.Category(sections));
             return true;
         }
 
         void PositionWindow(Vector2 point, bool down, bool held, int bodyHeight)
         {
-            float height = FixedHeight + bodyHeight;
-            var travel = new Vector2(Mathf.Max(0, Screen.width / panel.scale - Width),
+            float height = Layout.Fixed + bodyHeight;
+            var travel = new Vector2(Mathf.Max(0, Screen.width / panel.scale - Layout.Width),
                                      Mathf.Max(0, Screen.height / panel.scale - height));
             if (down && header.worldBound.Contains(point))
             {
@@ -140,6 +145,8 @@ namespace PhoenixControlCenter
             viewport.style.height = content.style.height = rail.style.height = height;
             Show(rail, extra > 0);
             if (extra <= 0) { scrolling = false; first = 0; return; }
+            first = Mathf.Clamp(wanted, 0, extra);
+            int before = first;
             float size = Mathf.Max(24, height * (float)visible / available.Count);
             if (down && rail.worldBound.Contains(point))
             {
@@ -158,12 +165,14 @@ namespace PhoenixControlCenter
                 if (wheel != 0) first += wheel > 0 ? -1 : 1;
             }
             first = Mathf.Clamp(first, 0, extra);
+            if (first != before) MenuState.Keep(Page, wanted = first);
             thumb.style.height = size;
             thumb.style.top = first * (height - size) / extra;
         }
 
-        // Scale Toolkit text, geometry and pointer coordinates together.
-        static float Zoom() => Mathf.Max(.1f, .5f * Mathf.Min(Screen.width / 1500f, Screen.height / 920f));
+        string Page => sharing ? "Share Settings" : sections[selected].Title;
+        // Set aside while the game shows its pause screen; the window itself stays.
+        internal void Visible(bool on) { if (window != null) Show(window, on); }
         static VisualElement Box(VisualElement parent, int w, int h, Color color, int radius = 0)
         {
             var v = new VisualElement(); parent.Add(v);
@@ -182,8 +191,8 @@ namespace PhoenixControlCenter
         static void Spacer(VisualElement p) { var v = new VisualElement(); v.style.flexGrow = 1; p.Add(v); }
         static Label Text(VisualElement p, string text, int width, int size, Color color, bool bold = false)
         {
-            var v = new Label(text); p.Add(v); v.style.width = width; v.style.height = 40; v.style.flexShrink = 0;
-            v.style.fontSize = size * .85f; v.style.color = color; v.style.unityTextAlign = TextAnchor.MiddleLeft;
+            var v = new Label(text); p.Add(v); v.style.width = width; v.style.height = 26; v.style.flexShrink = 0;
+            v.style.fontSize = size; v.style.color = color; v.style.unityTextAlign = TextAnchor.MiddleLeft;
             v.style.marginTop = v.style.marginBottom = v.style.marginLeft = v.style.marginRight = 0;
             v.style.whiteSpace = WhiteSpace.NoWrap; v.style.overflow = Overflow.Hidden;
             if (bold) v.style.unityFontStyleAndWeight = FontStyle.Bold;
@@ -191,8 +200,8 @@ namespace PhoenixControlCenter
         }
         static Label Chip(VisualElement p, string text, int width)
         {
-            var v = Text(p, text, width, 20, White, true); v.style.backgroundColor = Line;
-            v.style.unityTextAlign = TextAnchor.MiddleCenter; Round(v, 8); return v;
+            var v = Text(p, text, width, Layout.Chip, White, true); v.style.backgroundColor = Line;
+            v.style.unityTextAlign = TextAnchor.MiddleCenter; Round(v, 6); return v;
         }
         static void Paint(Label chip, Vector2 point, bool active = false)
         {
@@ -205,85 +214,88 @@ namespace PhoenixControlCenter
             int previous = int.MinValue;
             internal readonly Parameter Parameter;
             internal readonly VisualElement LineBox, Track, Fill, Thumb, Marker, Undo;
-            const int Span=306;
+            const int Span=Layout.Track, Knob=Layout.Knob;
             internal bool Hint(Vector2 point)=>Undo!=null && LineBox.worldBound.Contains(point);
             internal static void Arrow(MeshGenerationContext context)
             {
                 var pen=context.painter2D;
-                pen.strokeColor=White;pen.lineWidth=2.5f;pen.BeginPath();
-                pen.MoveTo(new Vector2(12,16));pen.LineTo(new Vector2(28,16));
-                pen.BezierCurveTo(new Vector2(41,16),new Vector2(41,32),new Vector2(28,32));
-                pen.LineTo(new Vector2(18,32));pen.Stroke();
-                pen.BeginPath();pen.MoveTo(new Vector2(20,8));pen.LineTo(new Vector2(12,16));
-                pen.LineTo(new Vector2(20,24));pen.Stroke();
+                Vector2 At(float x,float y)=>new Vector2(x,y)*.65f;
+                pen.strokeColor=White;pen.lineWidth=1.8f;pen.BeginPath();
+                pen.MoveTo(At(12,16));pen.LineTo(At(28,16));
+                pen.BezierCurveTo(At(41,16),At(41,32),At(28,32));
+                pen.LineTo(At(18,32));pen.Stroke();
+                pen.BeginPath();pen.MoveTo(At(20,8));pen.LineTo(At(12,16));
+                pen.LineTo(At(20,24));pen.Stroke();
             }
             internal readonly Label Applied, Value, Caption;
             internal Row(VisualElement parent, Parameter p)
             {
-                Parameter = p; LineBox = Strip(parent, BodyWidth, RowHeight - RowGap);
-                LineBox.style.marginTop = LineBox.style.marginBottom = RowGap / 2;
-                LineBox.style.backgroundColor = Card; Round(LineBox, 8);
-                LineBox.style.paddingLeft = 14;
-                if(p.Name=="Spotlight highlight softness")
-                {
-                    Caption=Text(LineBox,"Spotlight highlight\nsoftness",220,19,White,true);
-                    Caption.style.height=58;
-                    Caption.style.whiteSpace=WhiteSpace.Normal;
-                }
-                else if(p.Heading)
+                Parameter = p; LineBox = Strip(parent, Layout.RowWidth, Layout.Row - Layout.Gap);
+                LineBox.style.marginBottom = Layout.Gap;
+                LineBox.style.backgroundColor = Card; Round(LineBox, 6);
+                LineBox.style.paddingLeft = Layout.Indent; LineBox.style.paddingRight = Layout.Edge;
+                if(p.Heading)
                 {
                     LineBox.style.backgroundColor=Color.clear;LineBox.style.alignItems=Align.FlexEnd;
-                    Caption=Text(LineBox,p.Name,600,20,Muted);
+                    Caption=Text(LineBox,p.Name,Layout.Heading,Layout.Chip,Muted);
                 }
-                else if(p.Button!=null)Caption=Text(LineBox,p.Name,340,22,White,true);
-                else if(p.Wide)Caption=Text(LineBox,p.Name,290,20,White);
-                else Caption=Text(LineBox, p.Name, p.IsSwitch || p.Cycle ? 346 : 220, 22, White, true);
-                Applied = Text(LineBox, "", p.Wide?360:p.Diagnostic?320:p.Cycle?136:180, 18, Muted);
-                if(p.Diagnostic)return;
+                else if(p.Button!=null)Caption=Text(LineBox,p.Name,Layout.ButtonName,Layout.Main,White,true);
+                else if(p.Wide)Caption=Text(LineBox,p.Name,Layout.WideName,Layout.Chip,White);
+                else Caption=Text(LineBox, p.Name, Layout.Name, Layout.Main, White, true);
+                Applied = Text(LineBox, "", p.Wide?Layout.WideApplied:p.ReadOnly?Layout.Info:p.Button!=null?Layout.ButtonApplied:p.Cycle?Layout.CycleApplied:Layout.SwitchApplied, Layout.Small, Muted);
+                if(p.ReadOnly)return;
                 if (p.IsSwitch || p.Cycle)
                 {
                     Spacer(LineBox);
-                    Value = Chip(LineBox, p.Button ?? "", p.Cycle?142:p.Button!=null?118:102);
-                    Value.style.marginRight = 14;
+                    Value = Chip(LineBox, p.Button ?? "", p.Cycle?Layout.Cycle:p.Button!=null?Layout.Button:Layout.Value);
+                    if(p.Button==null)Value.style.marginRight = 6;
+                    if(p.ResetOne!=null)
+                    {
+                        Undo=Box(LineBox,Layout.Undo,28,Ink,5);
+                        Undo.generateVisualContent+=Arrow;
+                    }
+                    else if(p.Button==null)Box(LineBox,Layout.Undo,28,Color.clear); // keeps the columns
                 }
                 else
                 {
                     Applied.style.display = DisplayStyle.None;
-                    Track = Box(LineBox, Span, 56, Card);
+                    Track = Box(LineBox, Span, Layout.Row-Layout.Gap, Card);
                     Track.style.justifyContent = Justify.Center;
-                    var rail = Box(Track, Span, 7, Line, 4);
-                    Fill = Box(rail, Span, 7, Orange, 4);
-                    Thumb = Box(Track, 18, 18, White, 9);
-                    Thumb.style.position = Position.Absolute; Thumb.style.top = 19;
+                    var rail = Box(Track, Span, 5, Line, 3);
+                    Fill = Box(rail, Span, 5, Orange, 3);
+                    Thumb = Box(Track, Knob, Knob, White, Knob/2);
+                    Thumb.style.position = Position.Absolute; Thumb.style.top = (Layout.Row-Layout.Gap-Knob)/2f;
                     if(p.Native!=null)
                     {
-                        Marker=Box(Track,12,10,Color.clear);
-                        Marker.style.position=Position.Absolute;Marker.style.top=6;
+                        Marker=Box(Track,10,6,Color.clear);
+                        Marker.style.position=Position.Absolute;Marker.style.top=2;
                         Marker.style.alignItems=Align.Center;
-                        for(int n=5;n>0;n--)Box(Marker,2*n,2,White);
+                        for(int n=3;n>0;n--)Box(Marker,3*n,2,White);
                     }
                     Spacer(LineBox);
-                    Value = Text(LineBox, "", 94, 22, White, true);
+                    Value = Text(LineBox, "", Layout.Value, Layout.Main, White, true);
                     Value.style.unityTextAlign = TextAnchor.MiddleCenter;
+                    Value.style.marginRight = 6;
                     if(p.ResetOne!=null)
                     {
-                        Undo=Box(LineBox,46,42,Ink,7);
+                        Undo=Box(LineBox,Layout.Undo,28,Ink,5);
                         Undo.generateVisualContent+=Arrow;
                     }
                 }
             }
             internal void Refresh(Reading r, Vector2 point)
             {
-                LineBox.style.opacity = Parameter.Diagnostic || r.Enabled ? 1 : .48f;
+                LineBox.style.opacity = Parameter.ReadOnly || r.Enabled ? 1 : .48f;
                 if (Applied.text != r.Applied) Applied.text = r.Applied;
-                if(Parameter.Diagnostic)return;
+                if(Parameter.ReadOnly)return;
+                if(Undo!=null)Undo.style.backgroundColor=Undo.worldBound.Contains(point)?Glow:Ink;
                 if(Parameter.ResetEffect!=null)
                     Caption.style.color=Caption.worldBound.Contains(point) || r.Applied=="Override"?Orange:White;
                 if(Parameter.Swatch!=null)
                 {
                     int rgb=Parameter.Swatch();
                     Fill.style.backgroundColor=new Color(((rgb>>16)&255)/255f,((rgb>>8)&255)/255f,(rgb&255)/255f);
-                    Track.style.borderBottomWidth=5;
+                    Track.style.borderBottomWidth=3;
                     Track.style.borderBottomColor=Fill.style.backgroundColor;
                 }
                 if(Parameter.Cycle)
@@ -301,70 +313,50 @@ namespace PhoenixControlCenter
                     float t = Mathf.InverseLerp(Parameter.Min, Parameter.Max, r.Value);
                     if (previous != r.Value) Value.text = Parameter.Format!=null?Parameter.Format(r.Value):r.Value + Parameter.Unit;
                     previous = r.Value;
-                    Fill.style.width = Length.Percent(100 * t); Thumb.style.left = (Span-18) * t;
+                    Fill.style.width = Length.Percent(100 * t); Thumb.style.left = (Span-Knob) * t;
                     if(Marker!=null)
                     {
                         int native=Parameter.Native();
-                        Marker.style.left=3+(Span-18)*Mathf.InverseLerp(Parameter.Min,Parameter.Max,native);
+                        Marker.style.left=(Knob-10)/2f+(Span-Knob)*Mathf.InverseLerp(Parameter.Min,Parameter.Max,native);
                         bool changed=r.Value!=native || r.Applied=="Override";
                         Value.style.color=changed?Orange:White;
                         Caption.style.color=changed || (Parameter.ResetEffect!=null && Caption.worldBound.Contains(point))?Orange:White;
-                        Undo.style.backgroundColor=Undo.worldBound.Contains(point)?Glow:Ink;
                     }
                 }
             }
         }
         void Select(int index)
         {
-            drag = null; first = 0; lastCount = -1; selected = index; content.Clear(); rows.Clear();
+            drag = null; lastCount = -1; selected = index; empty = 0;
+            MenuState.Sharing = sharing;
+            first = wanted = MenuState.Scroll(Page); content.Clear(); rows.Clear();
             scrolling = false;
             foreach (var p in Current.Parameters) rows.Add(new Row(content, p));
         }
+        internal const string VersionText=Release.Version+" "+Release.Edition,
+            ModOff="Mod is OFF: the game's own image, no work, settings kept.    /    ",
+            NothingHere="Nothing in this category is active here. Its rows appear as soon as the game uses the effect.";
+        static string Native(Parameter p)=>p.IsSwitch?p.Native()==1?"ON":"OFF":p.NativeLabel?.Invoke()??p.Display(p.Native());
         static void Show(VisualElement v, bool on) => v.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
         internal bool Update(Vector2 pixel, bool down, bool held)
         {
-            float zoom = Zoom();
+            float zoom = Layout.Zoom(Screen.width, Screen.height);
             if (!Mathf.Approximately(panel.scale, zoom)) panel.scale = zoom;
             var point = RuntimePanelUtils.ScreenToPanel(root.panel, pixel);
             Paint(exit, point); Paint(reset, point, true);
             if (down && exit.worldBound.Contains(point)) return false;
-            bool hasGraphics=false;
-            for(int j=split;j<sections.Length;j++)
-                foreach(var item in sections[j].Parameters)if(item.Read().Supported){hasGraphics=true;break;}
-            Show(more,hasGraphics);
-            Paint(more,point);
-            if(!hasGraphics)graphics=false;
-            if(hasGraphics && down && more.worldBound.Contains(point))
-            {
-                if(!sharing)graphics=!graphics;
-                chosen=false;down=false;drag=null;
-                if(sharing){sharing=false;Select(selected);chosen=true;}
-            }
+            bool modOn = master.Read().Value == 1;
+            if (down && mod.worldBound.Contains(point)) { drag = null; down = false; master.Set(modOn ? 0 : 1); modOn = master.Read().Value == 1; }
+            mod.text = modOn ? "ON" : "OFF"; Paint(mod, point, modOn);
             if(share!=null)
             {
                 Paint(shareTab,point,sharing);
                 if(down && !sharing && shareTab.worldBound.Contains(point)){sharing=true;down=false;Select(selected);}
             }
-            more.text=sharing?"<  Back":graphics?"<  Lighting & probes":"Graphics  >";
-            int fallback=-1;
-            bool selectedVisible=false;
-            for(int i=0;i<tabs.Count;i++)
-            {
-                if((i>=split)!=graphics){Show(tabs[i],false);continue;}
-                bool visibleTab=false;
-                foreach(var parameter in sections[i].Parameters)
-                    if(parameter.Read().Supported){visibleTab=true;break;}
-                Show(tabs[i],visibleTab);
-                if(!visibleTab)continue;
-                if(fallback<0)fallback=i;
-                if(i==selected)selectedVisible=true;
-            }
-            if(!sharing && fallback>=0 && (!selectedVisible || (!chosen && fallback<selected)))Select(fallback);
             for (int i = 0; i < tabs.Count; i++)
             {
-                if(tabs[i].style.display.value==DisplayStyle.None)continue;
                 Paint(tabs[i], point, i == selected && !sharing);
-                if (down && (i != selected || sharing) && tabs[i].worldBound.Contains(point)) { sharing=false; chosen=true; Select(i); down = false; }
+                if (down && (i != selected || sharing) && tabs[i].worldBound.Contains(point)) { sharing=false; MenuState.Choose(sections[i].Title); Select(i); down = false; }
             }
             var module = Current;
             if (down && reset.worldBound.Contains(point)) { drag = null; defaults(); down = false; }
@@ -374,11 +366,8 @@ namespace PhoenixControlCenter
                 if (row.Parameter.Read().Supported) available.Add(row);
                 else Show(row.LineBox, false);
             }
-            // Reserve space for all existing settings without moving the panel as targets appear.
-            bool expanded = sections[0] is Reflections.Page page && page.Owner.HasSsrRow;
-            int visible = expanded ? VisibleRows + 1 : VisibleRows;
-            int pitch = expanded ? ExpandedRowHeight : RowHeight;
-            int bodyHeight = visible * pitch;
+            empty = available.Count == 0 ? empty + 1 : 0;
+            const int visible = Layout.Rows, pitch = Layout.Row, bodyHeight = visible * pitch;
             bool changed = lastCount != available.Count;
             lastCount = available.Count;
             PositionWindow(point, down, held, bodyHeight);
@@ -391,12 +380,10 @@ namespace PhoenixControlCenter
                 bool shown = i >= first && i < first + visible;
                 Show(row.LineBox, shown);
                 if (!shown) continue;
-                row.LineBox.style.height = pitch - RowGap;
-                row.LineBox.style.width = available.Count > visible ? BodyWidth - 16 : BodyWidth;
                 var p = row.Parameter; var state = p.Read();
                 int prior=state.Value;
                 if(row.Hint(point))hint=p;
-                if(down && !moving && !scrolling && !changed && row.Undo!=null && row.Undo.worldBound.Contains(point))
+                if(down && !moving && !scrolling && !changed && row.Undo!=null && modOn && row.Undo.worldBound.Contains(point))
                 {
                     drag=null;down=false;p.ResetOne();
                 }
@@ -410,19 +397,22 @@ namespace PhoenixControlCenter
                 if (row == drag && state.Enabled)
                 {
                     var rect = row.Track.worldBound;
-                    float t = Mathf.InverseLerp(rect.xMin, rect.xMax, point.x);
+                    float t = Mathf.InverseLerp(rect.xMin + Layout.Knob / 2f, rect.xMax - Layout.Knob / 2f, point.x); // the knob follows the pointer
                     p.Set(Mathf.RoundToInt(Mathf.Lerp(p.Min, p.Max, t)));
                 }
                 var actual=p.Read();
                 row.Refresh(actual, point);
-                if(!sharing && selected<split && actual.Value!=prior)
+                if(module is Reflections.Page && actual.Value!=prior) // the other fields log themselves
                     ModLog.Write($"{module.Title}/{p.Name} previousUI={prior} requestedUI={actual.Value} target=player session frame={Time.frameCount} {timing()}");
             }
+            string help=Walking?KeysWalk:KeysMenu;
+            if(keys.text!=help){keys.text=help;keys.style.color=Walking?Orange:Muted;}
             string current = module.Status;
-            if(hint!=null)current=hint.Name+"    /    Game: "+(hint.NativeLabel?.Invoke()??hint.Display(hint.Native()))+"    /    Reset one";
+            if(Walking)current=WalkStatus;
+            else if(hint!=null)current=hint.Name+"    /    Game: "+Native(hint)+"    /    Reset one";
+            else if(!modOn && !sharing)current=ModOff+timing();
+            else if(empty>30)current=NothingHere; // not in the first moment, before a frame was read
             if (status.text != current) status.text = current;
-            // Share messages use both lines of the status area, which is always visible.
-            status.style.whiteSpace = sharing ? WhiteSpace.Normal : WhiteSpace.NoWrap;
             status.style.color = sharing && share.Warning ? Red : Muted;
             return true;
         }
@@ -435,3 +425,4 @@ namespace PhoenixControlCenter
         }
     }
 }
+

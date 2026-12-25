@@ -26,7 +26,7 @@ namespace PhoenixControlCenter
         Camera pending;
         ProbeState current;
         bool captureBound,blocked;
-        int lastDiagnostic=-1000, waiting;
+        int lastCapture=-1000, waiting;
 
         void CheckCapture()
         {
@@ -36,26 +36,24 @@ namespace PhoenixControlCenter
                 if(pair.Key && section.Targets.HasFloor(pair.Key) && pair.Value.Paired && Time.frameCount-pair.Value.Frame<=2)
                     eligible+=pair.Value.Count;
             section.CaptureCount=eligible;
-            if(eligible==0 && !blocked && section.Targets.Count>0 && Time.frameCount-lastDiagnostic>3)
+            if(eligible==0 && !blocked && section.Targets.Count>0 && Time.frameCount-lastCapture>3)
             {
                 if(++waiting==90)ModLog.Write($"capture unavailable: no recent paired floor pass for player={camera.GetInstanceID()} probes={section.Targets.Count} requested={section.Settings.Capture}% applied=none");
             }
             else waiting=0;
-            if(eligible>0)section.CaptureStatus=$"{eligible} light records";
-            else if(!blocked && Time.frameCount-lastDiagnostic>3)section.CaptureStatus="No paired pass";
         }
         void StopCapture(string reason)
         {
             if(captureBound && captureNative!=null && captureNative.IsValid())Shader.SetGlobalBuffer(property,captureNative);
             pending=null;current=null;captureBound=false;blocked=true;
-            probes.Clear();section.CaptureCount=0;section.CaptureStatus="Unavailable";
+            probes.Clear();section.CaptureCount=0;
             ModLog.Write("capture specular unavailable: "+reason);
         }
         void ReleaseCapture()
         {
             if(current!=null)StopCapture("released during capture");
             captureCopy?.Dispose();captureCopy=null;probes.Clear();
-            section.CaptureCount=0;section.CaptureStatus="No paired pass";
+            section.CaptureCount=0;
         }
         void RunCapture(CustomPassContext ctx,bool finish)
         {
@@ -135,8 +133,7 @@ namespace PhoenixControlCenter
                         }
                     }
                 }
-                lastDiagnostic=Time.frameCount;
-                if(current.Count==0)section.CaptureStatus=direct?"No eligible lights":"Direct specular off";
+                lastCapture=Time.frameCount;
                 int key=request+(paired?200:0)+(captureBound?400:0)+(direct?800:0);
                 if(current.Last!=key || (current.LastCount>0)!=(current.Count>0))
                     ModLog.Write($"floor={target.name}#{target.GetInstanceID()} camera={cam.GetInstanceID()} direct={direct} priorPair={paired} points={point} spots={spot} requested={request}% original={original:G6} appliedCPU={result:G6} queued={captureBound}");

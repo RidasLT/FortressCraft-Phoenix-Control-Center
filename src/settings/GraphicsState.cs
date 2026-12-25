@@ -10,6 +10,7 @@ namespace PhoenixControlCenter
         readonly string path;
         readonly Action<string> log;
         internal readonly List<Field> Fields=new List<Field>();
+        internal bool Parked; // the mod is OFF: rows are read and shown, but locked
         internal bool Dirty,Failed,Unsaved; // Unsaved: the last write failed, so SaveNow tries again
         internal GraphicsState(string file,Action<string> log){path=file;this.log=log;}
         internal sealed class Field
@@ -26,7 +27,7 @@ namespace PhoenixControlCenter
             internal Field(GraphicsState state,string category,string group,string name,int min,int max,string unit)
             {
                 owner=state; Group=category+"/"+group;Key=category+"/"+name;
-                UI=new Parameter(name,()=>new Reading(Visible,Active==null || Active(),Desired??Original,Desired.HasValue?"Override":"Game"),Set,unit,min,max);
+                UI=new Parameter(name,()=>new Reading(Visible,!state.Parked && (Active==null || Active()),Desired??Original,Desired.HasValue?"Override":"Game"),Set,unit,min,max);
                 UI.ResetEffect=()=>state.Reset(Group);
                 UI.Native=()=>Original;
                 UI.NativeLabel=()=>NativeText.HasValue

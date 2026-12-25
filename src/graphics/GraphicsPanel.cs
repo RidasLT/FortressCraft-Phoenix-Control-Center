@@ -29,7 +29,7 @@ namespace PhoenixControlCenter
         Light sun;
         HDAdditionalLightData sunData;
         int cameraId,last=-100;
-        bool inside,blocked,timingFailed;
+        bool inside,blocked,timingFailed,shown;
         internal GraphicsPanel(string folder)
         {
             state=new GraphicsState(Path.Combine(folder,"graphics-v1.cfg"),ModLog.Write);
@@ -60,6 +60,8 @@ namespace PhoenixControlCenter
             bool wasAvailable=false,broken=false;
             int previousTarget=0;
             sample.Add(()=>{
+                // Without the menu only the bindings that the player changed do any work.
+                if(!shown && !Array.Exists(fields,f=>f.Desired.HasValue || f.Pending))return;
                 bool available=false;
                 if(!broken)
                     try{available=gate();}
@@ -80,6 +82,7 @@ namespace PhoenixControlCenter
                     int targetId=sunlight?sun.GetInstanceID():cameraId;
                     var original=read();
                     var requested=adjust(original);
+                    if(state.Parked)return; // the rows show the game's values, nothing is written
                     frame.Apply(requested);
                     foreach(var f in fields)
                     {
@@ -191,9 +194,19 @@ namespace PhoenixControlCenter
             else Volume<Color>(rgb,gate,resolve,Adjust);
         }
         internal string Timing=>gpu;
-        internal void Begin(Camera cam)
+        // A stored setting is reason enough to run.
+        internal bool Wanted=>state.Fields.Exists(f=>f.Desired.HasValue);
+        // The mod is OFF: the native values are back, the settings stay.
+        internal bool Parked
         {
-            if(blocked)return;
+            get=>state.Parked;
+            set{if(state.Parked==value)return;if(value)Release();state.Parked=value;}
+        }
+        // menu: the rows are visible, so every binding is read. Otherwise only the changed ones.
+        internal void Begin(Camera cam,bool menu=true)
+        {
+            if(blocked || (!menu && (state.Parked || !Wanted)))return;
+            shown=menu;
             if(inside){End();blocked=true;ModLog.Write("graphics overlapping camera, suspended");return;}
             try
             {
