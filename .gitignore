@@ -1,0 +1,28 @@
+# Generated output
+build/
+obj/
+bin/
+__pycache__/
+*.pyc
+*.log
+.vs/
+.idea/
+.vscode/
+
+# Kept only on the author's PC: backups and raw logs (see docs/testing/README.md)
+backups/
+logs/
+
+# Packages are GitHub Release assets, not repository files
+*.zip
+
+# Large original. The optimised copy is docs/images/artwork/concept-menu.jpg
+docs/design/*.png
+
+# Personal settings and secrets
+*.cfg
+.env
+.env.*
+*.pem
+*.key
+*.pfx
